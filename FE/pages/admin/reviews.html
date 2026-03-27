@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Reviews - Admin</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <h2 style="margin-bottom:1rem;color:#f8fafc;padding:0 0.5rem;">Admin Panel</h2>
+            <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="products.html"><i class="fas fa-box"></i> Products</a>
+            <a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="reviews.html" class="active"><i class="fas fa-star"></i> Reviews</a>
+            <a href="users.html"><i class="fas fa-users"></i> Users</a>
+            <a href="#" onclick="event.preventDefault(); goHome();"><i class="fas fa-arrow-left"></i> Back to Store</a>
+        </aside>
+
+        <main class="main-content">
+            <h1 style="margin-bottom:0.7rem;">Customer Reviews</h1>
+            <table class="table-admin">
+                <thead><tr><th>Date</th><th>Product</th><th>User</th><th>Rating</th><th>Content</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="reviews-table"><tr><td colspan="7" style="text-align:center;">Loading...</td></tr></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script>
+        function guardAdmin() {
+            if (!localStorage.getItem("token") || localStorage.getItem("role") !== "Admin") {
+                goHome();
+                return false;
+            }
+            return true;
+        }
+
+        async function loadReviews() {
+            if (!guardAdmin()) return;
+            try {
+                const reviews = await apiJson("/reviews/all");
+                const tb = document.getElementById("reviews-table");
+                if (!reviews.length) {
+                    tb.innerHTML = "<tr><td colspan='7' style='text-align:center;'>No reviews.</td></tr>";
+                    return;
+                }
+                tb.innerHTML = reviews.map((r) => `
+                    <tr>
+                        <td><small>${new Date(r.createdAt).toLocaleString()}</small></td>
+                        <td><strong>${r.productId}</strong></td>
+                        <td>${r.userId}</td>
+                        <td>${"★".repeat(r.rating)}</td>
+                        <td><span style="display:inline-block;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${r.content}">${r.content}</span></td>
+                        <td><span class="badge ${r.status.toLowerCase()}">${r.status}</span></td>
+                        <td>
+                            ${r.status === "Pending" ? `
+                            <button class="btn btn-primary" style="padding:0.3rem 0.55rem;font-size:0.8rem;" onclick="approve(${r.id})">Approve</button>
+                            <button class="btn btn-secondary" style="padding:0.3rem 0.55rem;font-size:0.8rem;" onclick="reject(${r.id})">Reject</button>` :
+                            `<button class="btn" style="padding:0.3rem 0.55rem;font-size:0.8rem;background:#fee2e2;color:#991b1b;" onclick="removeReview(${r.id})">Delete</button>`}
+                        </td>
+                    </tr>`).join("");
+            } catch {
+                document.getElementById("reviews-table").innerHTML = "<tr><td colspan='7' style='text-align:center;color:var(--danger);'>Cannot load reviews.</td></tr>";
+            }
+        }
+
+        async function action(id, endpoint) {
+            try {
+                if (endpoint === "delete") {
+                    await apiJson(`/reviews/${id}`, { method: "DELETE" });
+                } else {
+                    await apiJson(`/reviews/${id}/${endpoint}`, { method: "POST" });
+                }
+                loadReviews();
+            } catch {
+                alert("Action failed.");
+            }
+        }
+
+        const approve = (id) => action(id, "approve");
+        const reject = (id) => action(id, "reject");
+        const removeReview = (id) => action(id, "delete");
+
+        loadReviews();
+    </script>
+</body>
+</html>

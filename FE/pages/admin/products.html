@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - Admin</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <h2 style="margin-bottom:1rem;color:#f8fafc;padding:0 0.5rem;">Admin Panel</h2>
+            <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="products.html" class="active"><i class="fas fa-box"></i> Products</a>
+            <a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
+            <a href="users.html"><i class="fas fa-users"></i> Users</a>
+            <a href="#" onclick="event.preventDefault(); goHome();"><i class="fas fa-arrow-left"></i> Back to Store</a>
+        </aside>
+
+        <main class="main-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.8rem;">
+                <h1>Products</h1>
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                    <button class="btn btn-secondary" style="width:auto;" onclick="openBrandModal()">Manage Brands</button>
+                    <button class="btn btn-primary" style="width:auto;" onclick="openProductModal()">Add Product</button>
+                </div>
+            </div>
+            <table class="table-admin">
+                <thead><tr><th>Product</th><th>Brand</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="products-table"><tr><td colspan="6" style="text-align:center;">Loading...</td></tr></tbody>
+            </table>
+        </main>
+    </div>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+                <h2 id="modal-title">Add Product</h2>
+                <button onclick="closeProductModal()" class="btn btn-secondary" style="width:32px;height:32px;padding:0;">x</button>
+            </div>
+            <form id="product-form" onsubmit="handleProductSubmit(event)">
+                <input type="hidden" id="p-id">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;">
+                    <div class="form-group"><label>Name *</label><input type="text" id="p-name" class="form-control" required></div>
+                    <div class="form-group">
+                        <label>Brand *</label>
+                        <select id="p-brand" class="form-control" required></select>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.8rem;">
+                    <div class="form-group"><label>Price *</label><input type="number" id="p-price" class="form-control" step="0.01" required></div>
+                    <div class="form-group"><label>Discounted</label><input type="number" id="p-discount" class="form-control" step="0.01"></div>
+                    <div class="form-group"><label>Stock *</label><input type="number" id="p-stock" class="form-control" required min="0"></div>
+                </div>
+                <div class="form-group">
+                    <label>Image URLs (one URL per line)</label>
+                    <textarea id="p-images" class="form-control" rows="3" placeholder="https://..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Upload Images From Computer</label>
+                    <input type="file" id="p-image-files" class="form-control" accept="image/*" multiple>
+                    <div id="p-image-preview" style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:0.5rem;"></div>
+                </div>
+                <div class="form-group"><label>Description</label><textarea id="p-desc" class="form-control" rows="3"></textarea></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;">
+                    <div class="form-group"><label>Colors (comma separated)</label><input type="text" id="p-colors" class="form-control" placeholder="Black, White"></div>
+                    <div class="form-group"><label>Storage (comma separated)</label><input type="text" id="p-storage" class="form-control" placeholder="128GB, 256GB"></div>
+                </div>
+                <div class="form-group"><label>Specifications (one per line, format: Key: Value)</label><textarea id="p-specs" class="form-control" rows="4" placeholder="Display: 6.7 AMOLED&#10;RAM: 12GB"></textarea></div>
+                <div class="form-group" style="display:flex;align-items:center;gap:0.45rem;">
+                    <input type="checkbox" id="p-hidden" style="width:18px;height:18px;">
+                    <label for="p-hidden" style="margin:0;">Hide product</label>
+                </div>
+                <div style="text-align:right;">
+                    <button type="submit" class="btn btn-primary" style="width:auto;">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="brand-modal" class="modal">
+        <div class="modal-content" style="max-width:640px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+                <h2>Manage Brands</h2>
+                <button onclick="closeBrandModal()" class="btn btn-secondary" style="width:32px;height:32px;padding:0;">x</button>
+            </div>
+            <form onsubmit="createBrand(event)" style="display:flex;gap:0.5rem;margin-bottom:0.8rem;">
+                <input type="text" id="new-brand-name" class="form-control" placeholder="New brand name" required>
+                <button class="btn btn-primary" style="width:auto;" type="submit">Add</button>
+            </form>
+            <table class="table-admin">
+                <thead><tr><th>Brand</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="brands-table"><tr><td colspan="3" style="text-align:center;">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script>
+        let currentProducts = [];
+        let currentBrands = [];
+        let uploadedImageDataUrls = [];
+
+        function guardAdmin() {
+            if (!localStorage.getItem("token") || localStorage.getItem("role") !== "Admin") {
+                goHome();
+                return false;
+            }
+            return true;
+        }
+
+        function parseImageUrlsLocal(raw) {
+            if (!raw) return [];
+            if (Array.isArray(raw)) return raw.filter(Boolean);
+            if (typeof raw !== "string") return [];
+            const value = raw.trim();
+            if (!value) return [];
+            try {
+                const parsed = JSON.parse(value);
+                if (Array.isArray(parsed)) return parsed.filter(Boolean);
+                if (typeof parsed === "string" && parsed.trim()) return [parsed.trim()];
+            } catch {}
+            if (value.includes(",")) return value.split(",").map((x) => x.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+            return [value.replace(/^["']|["']$/g, "")];
+        }
+
+        function parseCommaSeparated(value) {
+            return value
+                .split(",")
+                .map((x) => x.trim())
+                .filter(Boolean);
+        }
+
+        function parseSpecsText(value) {
+            const lines = value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+            const result = {};
+            for (const line of lines) {
+                const idx = line.indexOf(":");
+                if (idx <= 0) continue;
+                const key = line.slice(0, idx).trim();
+                const val = line.slice(idx + 1).trim();
+                if (key && val) result[key] = val;
+            }
+            return result;
+        }
+
+        function specsObjectToText(rawSpecs) {
+            const specs = typeof rawSpecs === "string" ? (JSON.parse(rawSpecs || "{}") || {}) : (rawSpecs || {});
+            return Object.entries(specs).map(([k, v]) => `${k}: ${v}`).join("\n");
+        }
+
+        function renderImagePreview(urls) {
+            const wrap = document.getElementById("p-image-preview");
+            wrap.innerHTML = urls.map((url) => `<img src="${url}" alt="preview" style="width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" onerror="this.remove()">`).join("");
+        }
+
+        async function loadBrands(includeInactive = true) {
+            currentBrands = await apiJson(`/admin/brands?includeInactive=${includeInactive}`);
+            const select = document.getElementById("p-brand");
+            const activeBrands = currentBrands.filter((b) => b.isActive);
+            if (!activeBrands.length) {
+                select.innerHTML = "<option value=\"\" disabled selected>No active brand. Create brand first.</option>";
+                return;
+            }
+            select.innerHTML = activeBrands.map((b) => `<option value="${b.name}">${b.name}</option>`).join("");
+        }
+
+        async function loadAdminProducts() {
+            if (!guardAdmin()) return;
+            await loadBrands(true);
+            try {
+                currentProducts = await apiJson("/products/admin-all");
+                const tb = document.getElementById("products-table");
+                tb.innerHTML = currentProducts.map((p) => {
+                    const imgs = parseImageUrlsLocal(p.imageUrls);
+                    const thumb = imgs.length ? imgs[0] : "https://via.placeholder.com/40";
+                    return `
+                    <tr>
+                        <td style="display:flex;align-items:center;gap:0.7rem;">
+                            <img src="${thumb}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;" onerror="this.src='https://via.placeholder.com/40'">
+                            <strong>${p.name}</strong>
+                        </td>
+                        <td>${p.brand}</td>
+                        <td>$${p.price.toLocaleString()}</td>
+                        <td><strong style="color:${p.stock > 5 ? 'var(--success)' : 'var(--danger)'}">${p.stock}</strong></td>
+                        <td>${p.isHidden ? "<span class='badge rejected'>Hidden</span>" : "<span class='badge approved'>Active</span>"}</td>
+                        <td style="display:flex;gap:0.4rem;">
+                            <button class="btn btn-secondary" style="padding:0.4rem 0.7rem;" onclick="editProduct(${p.id})">Edit</button>
+                            <button class="btn" style="padding:0.4rem 0.7rem;background:#fee2e2;color:#991b1b;" onclick="deleteProduct(${p.id})">Delete</button>
+                        </td>
+                    </tr>`;
+                }).join("");
+            } catch {
+                document.getElementById("products-table").innerHTML = "<tr><td colspan='6' style='text-align:center;color:var(--danger);'>Cannot load products.</td></tr>";
+            }
+        }
+
+        async function openProductModal() {
+            await loadBrands(true);
+            uploadedImageDataUrls = [];
+            document.getElementById("product-form").reset();
+            document.getElementById("p-id").value = "";
+            document.getElementById("p-images").value = "";
+            document.getElementById("p-colors").value = "";
+            document.getElementById("p-storage").value = "";
+            document.getElementById("p-specs").value = "";
+            document.getElementById("p-image-preview").innerHTML = "";
+            document.getElementById("modal-title").textContent = "Add Product";
+            document.getElementById("product-modal").style.display = "flex";
+        }
+
+        function closeProductModal() {
+            document.getElementById("product-modal").style.display = "none";
+        }
+
+        async function editProduct(id) {
+            await loadBrands(true);
+            uploadedImageDataUrls = [];
+            const p = currentProducts.find((x) => x.id === id);
+            if (!p) return;
+            const urls = parseImageUrlsLocal(p.imageUrls);
+            document.getElementById("p-id").value = p.id;
+            document.getElementById("p-name").value = p.name;
+            document.getElementById("p-brand").value = p.brand;
+            document.getElementById("p-price").value = p.price;
+            document.getElementById("p-discount").value = p.discountedPrice || "";
+            document.getElementById("p-stock").value = p.stock;
+            document.getElementById("p-desc").value = p.description || "";
+            document.getElementById("p-images").value = urls.join("\n");
+            document.getElementById("p-colors").value = parseImageUrlsLocal(p.colors).join(", ");
+            document.getElementById("p-storage").value = parseImageUrlsLocal(p.storageOptions).join(", ");
+            document.getElementById("p-specs").value = specsObjectToText(p.specifications);
+            document.getElementById("p-hidden").checked = p.isHidden;
+            renderImagePreview(urls);
+            document.getElementById("modal-title").textContent = "Edit Product";
+            document.getElementById("product-modal").style.display = "flex";
+        }
+
+        async function handleProductSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById("p-id").value;
+            const urlLines = document.getElementById("p-images").value
+                .split(/\r?\n/)
+                .map((x) => x.trim())
+                .filter(Boolean);
+            const imageUrls = [...urlLines, ...uploadedImageDataUrls];
+
+            const payload = {
+                name: document.getElementById("p-name").value.trim(),
+                brand: document.getElementById("p-brand").value.trim(),
+                price: parseFloat(document.getElementById("p-price").value),
+                discountedPrice: document.getElementById("p-discount").value ? parseFloat(document.getElementById("p-discount").value) : null,
+                stock: parseInt(document.getElementById("p-stock").value, 10),
+                description: document.getElementById("p-desc").value.trim(),
+                imageUrls: JSON.stringify(imageUrls),
+                colors: JSON.stringify(parseCommaSeparated(document.getElementById("p-colors").value)),
+                storageOptions: JSON.stringify(parseCommaSeparated(document.getElementById("p-storage").value)),
+                specifications: JSON.stringify(parseSpecsText(document.getElementById("p-specs").value)),
+                isHidden: document.getElementById("p-hidden").checked
+            };
+
+            if (!payload.brand) {
+                alert("Please create/select a brand first.");
+                return;
+            }
+
+            try {
+                await apiJson(id ? `/products/${id}` : "/products", {
+                    method: id ? "PUT" : "POST",
+                    body: JSON.stringify(payload)
+                });
+                closeProductModal();
+                await loadAdminProducts();
+            } catch (error) {
+                alert(error.message || "Save failed.");
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm("Delete this product?")) return;
+            try {
+                await apiJson(`/products/${id}`, { method: "DELETE" });
+                await loadAdminProducts();
+            } catch {
+                alert("Delete failed.");
+            }
+        }
+
+        async function openBrandModal() {
+            document.getElementById("brand-modal").style.display = "flex";
+            await renderBrandsTable();
+        }
+
+        function closeBrandModal() {
+            document.getElementById("brand-modal").style.display = "none";
+        }
+
+        async function renderBrandsTable() {
+            await loadBrands(true);
+            const tb = document.getElementById("brands-table");
+            tb.innerHTML = currentBrands.map((b) => `
+                <tr>
+                    <td>${b.name}</td>
+                    <td><span class="badge ${b.isActive ? "approved" : "rejected"}">${b.isActive ? "Active" : "Hidden"}</span></td>
+                    <td style="display:flex;gap:0.35rem;">
+                        <button class="btn btn-secondary" style="padding:0.3rem 0.55rem;" onclick="renameBrand(${b.id}, '${b.name.replace(/'/g, "\\'")}')">Edit</button>
+                        <button class="btn btn-primary" style="padding:0.3rem 0.55rem;" onclick="toggleBrand(${b.id}, ${b.isActive ? "false" : "true"}, '${b.name.replace(/'/g, "\\'")}')">${b.isActive ? "Hide" : "Activate"}</button>
+                        <button class="btn" style="padding:0.3rem 0.55rem;background:#fee2e2;color:#991b1b;" onclick="deleteBrand(${b.id})">Delete</button>
+                    </td>
+                </tr>`).join("");
+        }
+
+        async function createBrand(e) {
+            e.preventDefault();
+            const input = document.getElementById("new-brand-name");
+            const name = input.value.trim();
+            if (!name) return;
+            try {
+                const res = await apiJson("/admin/brands", { method: "POST", body: JSON.stringify({ name }) });
+                alert(res.message || "Brand created.");
+                input.value = "";
+                await renderBrandsTable();
+            } catch (error) {
+                alert(error.message || "Create brand failed.");
+            }
+        }
+
+        async function renameBrand(id, oldName) {
+            const nextName = prompt("New brand name:", oldName);
+            if (!nextName) return;
+            const current = currentBrands.find((x) => x.id === id);
+            if (!current) return;
+            try {
+                await apiJson(`/admin/brands/${id}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ name: nextName.trim(), isActive: current.isActive })
+                });
+                await renderBrandsTable();
+                await loadAdminProducts();
+            } catch (error) {
+                alert(error.message || "Update brand failed.");
+            }
+        }
+
+        async function toggleBrand(id, isActive, currentName) {
+            try {
+                await apiJson(`/admin/brands/${id}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ name: currentName, isActive })
+                });
+                await renderBrandsTable();
+                await loadAdminProducts();
+            } catch (error) {
+                alert(error.message || "Update brand failed.");
+            }
+        }
+
+        async function deleteBrand(id) {
+            if (!confirm("Delete this brand?")) return;
+            try {
+                const res = await apiJson(`/admin/brands/${id}`, { method: "DELETE" });
+                alert(res.message || "Deleted.");
+                await renderBrandsTable();
+                await loadAdminProducts();
+            } catch (error) {
+                alert(error.message || "Delete brand failed.");
+            }
+        }
+
+        document.getElementById("p-image-files").addEventListener("change", async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+
+            const results = await Promise.all(files.map((file) => new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(file);
+            })));
+
+            uploadedImageDataUrls = [...uploadedImageDataUrls, ...results.filter(Boolean)];
+            const manualUrls = document.getElementById("p-images").value
+                .split(/\r?\n/)
+                .map((x) => x.trim())
+                .filter(Boolean);
+            renderImagePreview([...manualUrls, ...uploadedImageDataUrls]);
+        });
+
+        document.getElementById("p-images").addEventListener("input", () => {
+            const manualUrls = document.getElementById("p-images").value
+                .split(/\r?\n/)
+                .map((x) => x.trim())
+                .filter(Boolean);
+            renderImagePreview([...manualUrls, ...uploadedImageDataUrls]);
+        });
+
+        loadAdminProducts();
+    </script>
+</body>
+</html>

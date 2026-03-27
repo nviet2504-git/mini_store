@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhoneStore - Modern Smartphone Shop</title>
+    <meta name="description" content="Buy latest smartphones with fast shipping and trusted support.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container navbar">
+            <a href="/" class="logo" data-home-link="true">PhoneStore</a>
+            <div class="search-bar" id="search-wrapper">
+                <input type="text" id="search-input" placeholder="Search smartphones...">
+                <button onclick="document.getElementById('search-input').dispatchEvent(new Event('input'))"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="nav-icons">
+                <a href="pages/login.html" id="user-nav-link"><i class="fas fa-user"></i></a>
+                <a href="pages/cart.html" class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-badge" class="cart-badge">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Flagship Phones For Your Next Upgrade</h1>
+            <p style="margin-top:0.7rem;max-width:760px;">Curated iPhone, Samsung, Google and Android devices. Genuine products, clean warranty policy, quick nationwide shipping.</p>
+            <a href="pages/products.html" class="btn btn-primary" style="max-width:240px;margin-top:1.25rem;display:inline-block;">Browse All Products</a>
+        </section>
+
+        <section style="margin-top:2rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+                <h2>Featured Smartphones</h2>
+                <form id="filter-form" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+                    <select id="filter-brand" class="form-control" style="width:auto;">
+                        <option value="">All Brands</option>
+                        <option>Apple</option>
+                        <option>Samsung</option>
+                        <option>Google</option>
+                        <option>Xiaomi</option>
+                        <option>OnePlus</option>
+                        <option>Sony</option>
+                    </select>
+                    <select id="filter-storage" class="form-control" style="width:auto;">
+                        <option value="">All Storage</option>
+                        <option value="128GB">128GB</option>
+                        <option value="256GB">256GB</option>
+                        <option value="512GB">512GB</option>
+                        <option value="1TB">1TB</option>
+                    </select>
+                    <select id="filter-sort" class="form-control" style="width:auto;">
+                        <option value="">Newest</option>
+                        <option value="price_asc">Price Low To High</option>
+                        <option value="price_desc">Price High To Low</option>
+                        <option value="name">Name A-Z</option>
+                    </select>
+                    <button type="button" id="filter-reset" class="btn btn-secondary" style="width:auto;">Reset</button>
+                </form>
+            </div>
+            <div class="product-grid">
+                <p style="text-align:center;grid-column:1/-1;">Loading products...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;">
+            <div>
+                <h3 style="color:#f8fafc;">PhoneStore</h3>
+                <p style="margin-top:0.5rem;">Trusted destination for genuine smartphones and accessories.</p>
+            </div>
+            <div>
+                <h4 style="color:#f8fafc;">Quick Links</h4>
+                <ul style="margin-top:0.5rem;display:grid;gap:0.35rem;">
+                    <li><a href="pages/products.html">Products</a></li>
+                    <li><a href="pages/cart.html">Cart</a></li>
+                    <li><a href="pages/login.html">Login</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="color:#f8fafc;">Contact</h4>
+                <p style="margin-top:0.5rem;">support@phonestore.com<br>+84 123 456 789</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

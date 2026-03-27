@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PhoneStore</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <h2 style="margin-bottom:1rem;color:#f8fafc;padding:0 0.5rem;">Admin Panel</h2>
+            <a href="dashboard.html" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="products.html"><i class="fas fa-box"></i> Products</a>
+            <a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
+            <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
+            <a href="users.html"><i class="fas fa-users"></i> Users</a>
+            <a href="#" onclick="event.preventDefault(); goHome();" style="margin-top:0.7rem;"><i class="fas fa-arrow-left"></i> Back to Store</a>
+        </aside>
+
+        <main class="main-content">
+            <h1>Overview</h1>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.9rem;margin-top:0.9rem;">
+                <div class="card" style="padding:1rem;">
+                    <h3 style="font-size:0.9rem;color:var(--muted);">Total Revenue</h3>
+                    <div class="value" id="stat-revenue" style="font-size:1.8rem;font-weight:800;color:var(--blue-600);">$0</div>
+                </div>
+                <div class="card" style="padding:1rem;">
+                    <h3 style="font-size:0.9rem;color:var(--muted);">Total Orders</h3>
+                    <div class="value" id="stat-orders" style="font-size:1.8rem;font-weight:800;">0</div>
+                </div>
+                <div class="card" style="padding:1rem;">
+                    <h3 style="font-size:0.9rem;color:var(--muted);">Customers</h3>
+                    <div class="value" id="stat-customers" style="font-size:1.8rem;font-weight:800;">0</div>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;margin-top:1rem;">
+                <div class="card" style="padding:1rem;">
+                    <h3>Low Stock Alerts</h3>
+                    <table style="width:100%;margin-top:0.6rem;">
+                        <thead><tr style="text-align:left;"><th>Product</th><th>Stock</th></tr></thead>
+                        <tbody id="low-stock-list"><tr><td colspan="2">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="card" style="padding:1rem;">
+                    <h3>Orders By Status</h3>
+                    <div id="status-summary" style="display:grid;gap:0.55rem;margin-top:0.6rem;"><p>Loading...</p></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script src="../../js/pages/admin.dashboard.page.js"></script>
+</body>
+</html>
