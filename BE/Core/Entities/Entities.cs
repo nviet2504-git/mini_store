@@ -56,6 +56,10 @@ namespace SmartphoneStore.API.Core.Entities
         public string Status { get; set; } = "Pending";
         public string Notes { get; set; } = string.Empty;
         public string PaymentMethod { get; set; } = "COD";
+        /// <summary>Pending | Paid | Failed | Cancelled</summary>
+        public string PaymentStatus { get; set; } = "Pending";
+        public long? PayOsOrderCode { get; set; }
+        public string? PaymentUrl { get; set; }
     }
 
     public class OrderLog

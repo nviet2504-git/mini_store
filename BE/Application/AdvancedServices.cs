@@ -201,6 +201,7 @@ namespace SmartphoneStore.API.Application.Services
                 TotalAmount = order.TotalAmount, ShippingAddress = order.ShippingAddress,
                 ContactNumber = order.ContactNumber, Status = order.Status,
                 Notes = order.Notes, PaymentMethod = order.PaymentMethod,
+                PaymentStatus = order.PaymentStatus, PaymentUrl = order.PaymentUrl,
                 Items = items.Select(i => new OrderItemDto
                 {
                     Id = i.Id, ProductId = i.ProductId, ProductName = i.ProductName,

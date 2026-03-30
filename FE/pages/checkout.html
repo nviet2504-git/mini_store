@@ -55,10 +55,26 @@
                         <label>Payment Method</label>
                         <select id="co-payment" class="form-control">
                             <option value="COD">Cash On Delivery</option>
+                            <option value="QRCode">QR Code (PayOS)</option>
                         </select>
                     </div>
                     <button type="submit" id="place-order-btn" class="btn btn-primary">Place Order</button>
                 </form>
+            </div>
+        </div>
+
+        <!-- QR Payment redirect notice -->
+        <div id="qr-redirect-notice" style="display:none;margin-top:1.2rem;">
+            <div class="card" style="padding:1.2rem;text-align:center;border:2px solid var(--blue-600);">
+                <p style="font-size:1.05rem;font-weight:600;color:var(--blue-600);">Redirecting to PayOS payment...</p>
+                <p style="margin-top:0.5rem;color:#555;">You will be redirected to the PayOS payment page to complete your payment via QR code.</p>
+                <div style="margin-top:1rem;">
+                    <span id="qr-countdown" style="font-size:1.4rem;font-weight:700;color:var(--blue-600);">3</span>
+                    <span style="color:#555;"> seconds</span>
+                </div>
+                <a id="qr-manual-link" href="#" class="btn btn-primary" style="margin-top:1rem;display:inline-block;width:auto;">
+                    Click here if not redirected
+                </a>
             </div>
         </div>
     </main>

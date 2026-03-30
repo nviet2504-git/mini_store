@@ -73,6 +73,12 @@ namespace SmartphoneStore.API.Core.Interfaces
         Task UpdateStatusAsync(int orderId, string status);
     }
 
+    public interface IPayOsService
+    {
+        Task<CreatePaymentLinkResponse> CreatePaymentLinkAsync(int orderId);
+        Task HandleWebhookAsync(PayOS.Models.Webhooks.Webhook webhookBody);
+    }
+
     public interface IDashboardService
     {
         Task<DashboardStatsDto> GetStatsAsync();

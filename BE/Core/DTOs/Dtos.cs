@@ -150,7 +150,16 @@ namespace SmartphoneStore.API.Core.DTOs
         public string Status { get; set; } = string.Empty;
         public string Notes { get; set; } = string.Empty;
         public string PaymentMethod { get; set; } = "COD";
+        public string PaymentStatus { get; set; } = "Pending";
+        public string? PaymentUrl { get; set; }
         public List<OrderItemDto> Items { get; set; } = new();
+    }
+
+    public class CreatePaymentLinkResponse
+    {
+        public string PaymentUrl { get; set; } = string.Empty;
+        public string QrCode { get; set; } = string.Empty;
+        public long OrderCode { get; set; }
     }
 
     public class CartItemDto

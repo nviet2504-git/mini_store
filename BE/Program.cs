@@ -28,6 +28,7 @@ builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IPayOsService, PayOsService>();
 
 // AutoMapper
 builder.Services.AddAutoMapper(_ => { }, typeof(SmartphoneStore.API.Application.Mappings.MappingProfile).Assembly);

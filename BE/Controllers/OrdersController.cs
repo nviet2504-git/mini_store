@@ -13,11 +13,13 @@ namespace SmartphoneStore.API.Controllers
     {
         private readonly IOrderService _orderService;
         private readonly ICurrentUserService _currentUser;
+        private readonly IPayOsService _payOsService;
 
-        public OrdersController(IOrderService orderService, ICurrentUserService currentUser)
+        public OrdersController(IOrderService orderService, ICurrentUserService currentUser, IPayOsService payOsService)
         {
             _orderService = orderService;
             _currentUser = currentUser;
+            _payOsService = payOsService;
         }
 
         [HttpPost]
@@ -53,6 +55,25 @@ namespace SmartphoneStore.API.Controllers
             if (!OrderStatuses.All.Contains(request.Status)) return BadRequest(new { message = "Invalid status." });
             await _orderService.UpdateStatusAsync(id, request.Status);
             return Ok(new { message = $"Order status updated to {request.Status}." });
+        }
+
+        [HttpPost("{id}/payment-link")]
+        public async Task<IActionResult> CreatePaymentLink(int id)
+        {
+            var userId = _currentUser.GetUserId();
+            var order = await _orderService.GetOrderDetailAsync(id, userId, _currentUser.IsAdmin());
+            if (order == null) return NotFound(new { message = "Order not found." });
+            if (order.PaymentMethod != "QRCode") return BadRequest(new { message = "Order payment method is not QRCode." });
+
+            try
+            {
+                var result = await _payOsService.CreatePaymentLinkAsync(id);
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
     }
 }

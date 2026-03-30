@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Result - PhoneStore</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .result-container {
+            max-width: 500px;
+            margin: 4rem auto;
+            text-align: center;
+            padding: 2rem;
+        }
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .result-icon.success { color: #16a34a; }
+        .result-icon.failed  { color: #dc2626; }
+        .result-card {
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 1rem;
+        }
+        .result-card.success { background: #d1fae5; border: 2px solid #16a34a; }
+        .result-card.failed  { background: #fee2e2; border: 2px solid #dc2626; }
+        .result-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .result-subtitle { color: #555; margin-bottom: 1.5rem; }
+        .btn-group { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+        .order-info { margin: 1rem 0; padding: 0.75rem; background: rgba(255,255,255,0.6); border-radius: 8px; font-size: 0.95rem; }
+        .loading { color: #555; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container navbar">
+            <a href="/" class="logo" data-home-link="true">PhoneStore</a>
+        </div>
+    </header>
+
+    <main class="container result-container">
+        <div id="loading" class="loading">Processing payment result...</div>
+
+        <div id="success-result" style="display:none;">
+            <div class="result-icon success">✓</div>
+            <div class="result-card success">
+                <div class="result-title" style="color:#16a34a;">Payment Successful!</div>
+                <div class="result-subtitle">Your payment has been confirmed.</div>
+                <div class="order-info" id="success-order-info"></div>
+                <div class="btn-group">
+                    <a id="view-orders-link" href="#" class="btn btn-primary">View My Orders</a>
+                    <a id="continue-shopping-link" href="/" class="btn btn-secondary">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="cancelled-result" style="display:none;">
+            <div class="result-icon failed">✕</div>
+            <div class="result-card failed">
+                <div class="result-title" style="color:#dc2626;">Payment Cancelled</div>
+                <div class="result-subtitle">Your payment was cancelled. Your order is still saved.</div>
+                <div class="order-info" id="cancelled-order-info"></div>
+                <div class="btn-group">
+                    <a id="retry-payment-link" href="#" class="btn btn-primary">Retry Payment</a>
+                    <a id="cancel-view-orders-link" href="#" class="btn btn-secondary">View My Orders</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="pending-result" style="display:none;">
+            <div class="result-icon" style="color:#d97706;">⏳</div>
+            <div class="result-card" style="background:#fef3c7;border:2px solid #d97706;">
+                <div class="result-title" style="color:#d97706;">Payment Pending</div>
+                <div class="result-subtitle">Your order has been placed. Payment confirmation is pending.</div>
+                <div class="order-info" id="pending-order-info"></div>
+                <div class="btn-group">
+                    <a id="pending-view-orders-link" href="#" class="btn btn-primary">View My Orders</a>
+                    <a id="pending-home-link" href="/" class="btn btn-secondary">Continue Shopping</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script>
+        async function init() {
+            const params = new URLSearchParams(window.location.search);
+            const orderId = params.get("orderId");
+            const cancelled = params.get("cancelled") === "true";
+            const code = params.get("code"); // PayOS return code: "00" = success
+
+            const loading = document.getElementById("loading");
+
+            // Build page links
+            const ordersUrl = getPageUrl("profile.html");
+            document.querySelectorAll("[data-home-link='true']").forEach(el => el.href = getHomeUrl());
+            document.getElementById("view-orders-link").href = ordersUrl;
+            document.getElementById("continue-shopping-link").href = getHomeUrl();
+            document.getElementById("cancel-view-orders-link").href = ordersUrl;
+            document.getElementById("pending-view-orders-link").href = ordersUrl;
+            document.getElementById("pending-home-link").href = getHomeUrl();
+
+            if (orderId) {
+                document.getElementById("retry-payment-link").href = getPageUrl("checkout.html");
+            }
+
+            // PayOS success: code === "00" and cancel !== true
+            const isSuccess = code === "00" && !cancelled;
+            const isCancelled = cancelled || (code && code !== "00");
+
+            loading.style.display = "none";
+
+            if (isSuccess) {
+                document.getElementById("success-result").style.display = "block";
+                if (orderId) {
+                    document.getElementById("success-order-info").textContent = `Order #${orderId} - Payment received.`;
+                }
+            } else if (isCancelled) {
+                document.getElementById("cancelled-result").style.display = "block";
+                if (orderId) {
+                    document.getElementById("cancelled-order-info").textContent = `Order #${orderId} - Payment was not completed.`;
+                }
+            } else {
+                // No clear status - show pending
+                document.getElementById("pending-result").style.display = "block";
+                if (orderId) {
+                    document.getElementById("pending-order-info").textContent = `Order #${orderId} - Awaiting payment confirmation.`;
+                }
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+</html>
