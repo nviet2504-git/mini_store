@@ -57,20 +57,30 @@ namespace SmartphoneStore.API.Application.Services
                 .ToListAsync();
         }
 
-        public async Task<CartItem> AddItemAsync(int userId, int productId, int quantity)
+        public async Task<(bool Success, string Message, CartItem? Item)> AddItemAsync(int userId, int productId, int quantity)
         {
+            var product = await _context.Products.FindAsync(productId);
+            if (product == null || product.IsDeleted || product.IsHidden)
+                return (false, "Product not found.", null);
+
             var cart = await EnsureCartAsync(userId);
             var existing = await _context.CartItems.FirstOrDefaultAsync(i => i.CartId == cart.Id && i.ProductId == productId);
+
+            var totalQty = (existing?.Quantity ?? 0) + quantity;
+            if (product.Stock < totalQty)
+                return (false, $"Only {product.Stock} item(s) available in stock.", null);
+
             if (existing != null)
             {
                 existing.Quantity += quantity;
                 await _context.SaveChangesAsync();
-                return existing;
+                return (true, "Cart updated.", existing);
             }
+
             var item = new CartItem { CartId = cart.Id, ProductId = productId, Quantity = quantity };
             _context.CartItems.Add(item);
             await _context.SaveChangesAsync();
-            return item;
+            return (true, "Item added to cart.", item);
         }
 
         public async Task UpdateItemAsync(int userId, int cartItemId, int quantity)
@@ -150,25 +160,31 @@ namespace SmartphoneStore.API.Application.Services
 
         public async Task<Order> CreateOrderAsync(int userId, CreateOrderRequest request)
         {
-            var order = new Order
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-                UserId = userId,
-                TotalAmount = 0,
-                ShippingAddress = request.ShippingAddress,
-                ContactNumber = request.ContactNumber,
-                Notes = request.Notes,
-                PaymentMethod = request.PaymentMethod,
-                Status = OrderStatuses.Pending
-            };
-            _context.Orders.Add(order);
-            await _context.SaveChangesAsync();
-
-            decimal total = 0;
-            foreach (var item in request.Items)
-            {
-                var product = await _productRepo.GetByIdAsync(item.ProductId);
-                if (product != null && product.Stock >= item.Quantity)
+                var order = new Order
                 {
+                    UserId = userId,
+                    TotalAmount = 0,
+                    ShippingAddress = request.ShippingAddress,
+                    ContactNumber = request.ContactNumber,
+                    Notes = request.Notes,
+                    PaymentMethod = request.PaymentMethod,
+                    Status = OrderStatuses.Pending
+                };
+                _context.Orders.Add(order);
+                await _context.SaveChangesAsync();
+
+                decimal total = 0;
+                foreach (var item in request.Items)
+                {
+                    var product = await _productRepo.GetByIdAsync(item.ProductId);
+                    if (product == null || product.IsDeleted)
+                        throw new InvalidOperationException($"Product {item.ProductId} not found.");
+                    if (product.Stock < item.Quantity)
+                        throw new InvalidOperationException($"Insufficient stock for '{product.Name}'. Available: {product.Stock}.");
+
                     var price = product.DiscountedPrice ?? product.Price;
                     _context.OrderItems.Add(new OrderItem
                     {
@@ -181,11 +197,18 @@ namespace SmartphoneStore.API.Application.Services
                     product.Stock -= item.Quantity;
                     total += price * item.Quantity;
                 }
+
+                order.TotalAmount = total;
+                _context.OrderLogs.Add(new OrderLog { OrderId = order.Id, Action = $"Order Created - Status: {OrderStatuses.Pending}" });
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return order;
             }
-            order.TotalAmount = total;
-            _context.OrderLogs.Add(new OrderLog { OrderId = order.Id, Action = $"Order Created - Status: {OrderStatuses.Pending}" });
-            await _context.SaveChangesAsync();
-            return order;
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<OrderDetailDto?> GetOrderDetailAsync(int orderId, int userId, bool isAdmin = false)
@@ -225,15 +248,28 @@ namespace SmartphoneStore.API.Application.Services
         public async Task<IEnumerable<Order>> GetAllOrdersAsync() =>
             await _context.Orders.OrderByDescending(o => o.OrderDate).ToListAsync();
 
-        public async Task UpdateStatusAsync(int orderId, string status)
+        private static readonly Dictionary<string, string[]> ValidTransitions = new()
+        {
+            [OrderStatuses.Pending]    = new[] { OrderStatuses.Processing, OrderStatuses.Cancelled },
+            [OrderStatuses.Processing] = new[] { OrderStatuses.Shipping, OrderStatuses.Cancelled },
+            [OrderStatuses.Shipping]   = new[] { OrderStatuses.Completed, OrderStatuses.Refunded },
+            [OrderStatuses.Completed]  = new[] { OrderStatuses.Refunded },
+            [OrderStatuses.Cancelled]  = Array.Empty<string>(),
+            [OrderStatuses.Refunded]   = Array.Empty<string>(),
+        };
+
+        public async Task<(bool Success, string Message)> UpdateStatusAsync(int orderId, string status)
         {
             var o = await _context.Orders.FindAsync(orderId);
-            if (o != null)
-            {
-                o.Status = status;
-                _context.OrderLogs.Add(new OrderLog { OrderId = orderId, Action = $"Status updated to {status}" });
-                await _context.SaveChangesAsync();
-            }
+            if (o == null) return (false, "Order not found.");
+
+            if (!ValidTransitions.TryGetValue(o.Status, out var allowed) || !allowed.Contains(status))
+                return (false, $"Cannot transition from '{o.Status}' to '{status}'.");
+
+            o.Status = status;
+            _context.OrderLogs.Add(new OrderLog { OrderId = orderId, Action = $"Status updated to {status}" });
+            await _context.SaveChangesAsync();
+            return (true, $"Order status updated to {status}.");
         }
     }
 }
