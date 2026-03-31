@@ -3,50 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - PhoneStore</title>
+    <title>Admin Dashboard — PhoneStore</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .stat-card:hover {
+            border-color: rgba(0,212,255,0.3);
+            box-shadow: 0 0 25px rgba(0,212,255,0.08);
+        }
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0; right: 0;
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            filter: blur(30px);
+        }
+        .stat-card.revenue::before { background: rgba(0,212,255,0.2); }
+        .stat-card.orders::before  { background: rgba(124,58,237,0.2); }
+        .stat-card.customers::before { background: rgba(245,158,11,0.2); }
+        .stat-label { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: #475569; margin-bottom: 0.5rem; }
+        .stat-value { font-size: 2rem; font-weight: 800; font-family: "Sora", sans-serif; line-height: 1; }
+        .stat-card.revenue .stat-value { color: #00d4ff; }
+        .stat-card.orders .stat-value  { color: #a78bfa; }
+        .stat-card.customers .stat-value { color: #fbbf24; }
+
+        .dashboard-panel {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 1.25rem;
+        }
+        .dashboard-panel h3 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid rgba(0,212,255,0.12);
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.88rem;
+            color: #94a3b8;
+        }
+        .status-row:last-child { border-bottom: none; }
+        .status-count {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #e2e8f0;
+        }
+        .low-stock-table { width: 100%; }
+        .low-stock-table th { text-align: left; font-size: 0.76rem; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; padding-bottom: 0.5rem; }
+        .low-stock-table td { padding: 0.45rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.88rem; color: #94a3b8; }
+        .low-stock-table td:last-child { text-align: right; font-weight: 700; color: #f87171; }
+    </style>
 </head>
 <body>
     <div class="admin-layout">
         <aside class="sidebar">
-            <h2 style="margin-bottom:1rem;color:#f8fafc;padding:0 0.5rem;">Admin Panel</h2>
+            <h2>Admin Panel</h2>
             <a href="dashboard.html" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
             <a href="products.html"><i class="fas fa-box"></i> Products</a>
             <a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
             <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
             <a href="users.html"><i class="fas fa-users"></i> Users</a>
-            <a href="#" onclick="event.preventDefault(); goHome();" style="margin-top:0.7rem;"><i class="fas fa-arrow-left"></i> Back to Store</a>
+            <a href="#" onclick="event.preventDefault(); goHome();" style="margin-top:0.5rem;border-top:1px solid rgba(255,255,255,0.06);padding-top:0.9rem;">
+                <i class="fas fa-arrow-left"></i> Back to Store
+            </a>
         </aside>
 
         <main class="main-content">
-            <h1>Overview</h1>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.9rem;margin-top:0.9rem;">
-                <div class="card" style="padding:1rem;">
-                    <h3 style="font-size:0.9rem;color:var(--muted);">Total Revenue</h3>
-                    <div class="value" id="stat-revenue" style="font-size:1.8rem;font-weight:800;color:var(--blue-600);">$0</div>
+            <h1 style="margin-bottom:1.25rem;font-size:1.6rem;">Overview</h1>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.9rem;margin-bottom:1.25rem;">
+                <div class="stat-card revenue">
+                    <div class="stat-label"><i class="fas fa-dollar-sign" style="margin-right:0.3rem;"></i>Total Revenue</div>
+                    <div class="stat-value" id="stat-revenue">$0</div>
                 </div>
-                <div class="card" style="padding:1rem;">
-                    <h3 style="font-size:0.9rem;color:var(--muted);">Total Orders</h3>
-                    <div class="value" id="stat-orders" style="font-size:1.8rem;font-weight:800;">0</div>
+                <div class="stat-card orders">
+                    <div class="stat-label"><i class="fas fa-shopping-bag" style="margin-right:0.3rem;"></i>Total Orders</div>
+                    <div class="stat-value" id="stat-orders">0</div>
                 </div>
-                <div class="card" style="padding:1rem;">
-                    <h3 style="font-size:0.9rem;color:var(--muted);">Customers</h3>
-                    <div class="value" id="stat-customers" style="font-size:1.8rem;font-weight:800;">0</div>
+                <div class="stat-card customers">
+                    <div class="stat-label"><i class="fas fa-users" style="margin-right:0.3rem;"></i>Customers</div>
+                    <div class="stat-value" id="stat-customers">0</div>
                 </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;margin-top:1rem;">
-                <div class="card" style="padding:1rem;">
-                    <h3>Low Stock Alerts</h3>
-                    <table style="width:100%;margin-top:0.6rem;">
-                        <thead><tr style="text-align:left;"><th>Product</th><th>Stock</th></tr></thead>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;">
+                <div class="dashboard-panel">
+                    <h3><i class="fas fa-exclamation-triangle" style="margin-right:0.4rem;color:#f59e0b;"></i>Low Stock Alerts</h3>
+                    <table class="low-stock-table">
+                        <thead><tr><th>Product</th><th style="text-align:right;">Stock</th></tr></thead>
                         <tbody id="low-stock-list"><tr><td colspan="2">Loading...</td></tr></tbody>
                     </table>
                 </div>
-                <div class="card" style="padding:1rem;">
-                    <h3>Orders By Status</h3>
-                    <div id="status-summary" style="display:grid;gap:0.55rem;margin-top:0.6rem;"><p>Loading...</p></div>
+                <div class="dashboard-panel">
+                    <h3><i class="fas fa-chart-pie" style="margin-right:0.4rem;"></i>Orders By Status</h3>
+                    <div id="status-summary"><p style="color:var(--muted);">Loading...</p></div>
                 </div>
             </div>
         </main>

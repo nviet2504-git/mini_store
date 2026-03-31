@@ -3,16 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cart - PhoneStore</title>
+    <title>Cart — PhoneStore</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .cart-wrapper {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 2rem 1rem 3rem;
+        }
+        .cart-title-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .cart-title-row h1 { font-size: 2rem; }
+        .cart-title-row .cart-badge-lg {
+            background: rgba(0,212,255,0.12);
+            border: 1px solid rgba(0,212,255,0.25);
+            border-radius: 999px;
+            color: #00d4ff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--muted);
+        }
+        .empty-cart i { font-size: 3.5rem; color: rgba(0,212,255,0.2); margin-bottom: 1rem; display: block; }
+        .empty-cart h3 { color: #94a3b8; margin-bottom: 0.5rem; }
+    </style>
 </head>
 <body>
     <header>
         <div class="container navbar">
             <a href="/" class="logo" data-home-link="true">PhoneStore</a>
             <div class="nav-icons">
-                <a href="/" data-home-link="true">Shop</a>
+                <a href="/" data-home-link="true"><i class="fas fa-store"></i> Shop</a>
                 <a href="login.html" id="user-nav-link"><i class="fas fa-user"></i></a>
                 <a href="cart.html" class="cart-icon">
                     <i class="fas fa-shopping-cart"></i>
@@ -22,11 +52,26 @@
         </div>
     </header>
 
-    <main class="container" style="max-width:930px;padding-top:1.5rem;">
-        <h1>My Cart</h1>
-        <p id="empty-cart-msg" style="display:none;margin-top:1.2rem;text-align:center;">Your cart is empty. <a href="/" data-home-link="true" style="color:var(--blue-600);font-weight:700;">Continue shopping</a></p>
-        <div id="cart-items"></div>
-        <div id="cart-summary"></div>
+    <main>
+        <div class="cart-wrapper">
+            <div class="cart-title-row">
+                <h1><i class="fas fa-shopping-cart" style="color:#00d4ff;margin-right:0.5rem;font-size:1.6rem;"></i>My Cart</h1>
+            </div>
+
+            <div id="empty-cart-msg" style="display:none;">
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h3>Your cart is empty</h3>
+                    <p style="margin-bottom:1.5rem;">Find something you love and add it here.</p>
+                    <a href="/" data-home-link="true" class="btn btn-primary" style="width:auto;display:inline-block;padding:0.75rem 2rem;">
+                        <i class="fas fa-arrow-left" style="margin-right:0.4rem;"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+
+            <div id="cart-items"></div>
+            <div id="cart-summary"></div>
+        </div>
     </main>
 
     <script src="../js/api.js"></script>

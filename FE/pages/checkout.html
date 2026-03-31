@@ -3,76 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - PhoneStore</title>
+    <title>Checkout — PhoneStore</title>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-top: 1.25rem;
+        }
+        .checkout-panel {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+        .checkout-panel h3 {
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            color: #00d4ff;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid rgba(0,212,255,0.15);
+        }
+        .order-total-row {
+            border-top: 1px solid rgba(0,212,255,0.15);
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        @media (max-width: 720px) {
+            .checkout-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
 <body>
     <header>
         <div class="container navbar">
             <a href="/" class="logo" data-home-link="true">PhoneStore</a>
-            <div class="nav-icons"><a href="cart.html">Back to cart</a></div>
+            <div class="nav-icons">
+                <a href="cart.html"><i class="fas fa-arrow-left"></i> Back to Cart</a>
+            </div>
         </div>
     </header>
 
-    <main class="container" style="max-width:950px;padding-top:1.4rem;">
-        <h1>Checkout</h1>
-        <div id="checkout-error" style="display:none;padding:0.85rem;background:#fee2e2;color:#991b1b;border-radius:10px;margin-top:0.8rem;"></div>
-        <div id="checkout-success" style="display:none;padding:1.2rem;background:#d1fae5;color:#065f46;border-radius:12px;margin-top:0.8rem;text-align:center;">
-            <h2>Order placed</h2>
+    <main class="container" style="max-width:950px;padding-top:1.5rem;padding-bottom:3rem;">
+        <h1 style="font-size:2rem;"><i class="fas fa-credit-card" style="color:#00d4ff;margin-right:0.5rem;font-size:1.5rem;"></i>Checkout</h1>
+
+        <div id="checkout-error" style="display:none;"></div>
+        <div id="checkout-success" style="display:none;">
+            <h2><i class="fas fa-check-circle" style="margin-right:0.4rem;"></i>Order Placed!</h2>
             <p id="success-msg" style="margin-top:0.35rem;"></p>
-            <a id="continue-home-link" href="/" class="btn btn-primary" style="width:auto;margin-top:0.8rem;display:inline-block;">Continue Shopping</a>
+            <a id="continue-home-link" href="/" class="btn btn-primary" style="width:auto;margin-top:1rem;display:inline-block;padding:0.7rem 1.8rem;">
+                <i class="fas fa-arrow-left" style="margin-right:0.4rem;"></i>Continue Shopping
+            </a>
         </div>
 
-        <div id="checkout-content" style="display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin-top:1rem;">
-            <div class="card" style="padding:1rem;">
-                <h3>Order Summary</h3>
-                <div id="order-items-list" style="margin-top:0.7rem;"></div>
-                <div style="border-top:2px solid var(--border);margin-top:0.8rem;padding-top:0.8rem;">
-                    <strong>Total: </strong><span id="order-total" style="font-size:1.15rem;color:var(--blue-600);">$0</span>
+        <div id="checkout-content" class="checkout-grid">
+            <div class="checkout-panel">
+                <h3><i class="fas fa-receipt" style="margin-right:0.4rem;"></i>Order Summary</h3>
+                <div id="order-items-list"></div>
+                <div class="order-total-row">
+                    <strong style="color:#94a3b8;">Total</strong>
+                    <span id="order-total" style="font-size:1.25rem;font-weight:800;color:#00d4ff;">$0</span>
                 </div>
             </div>
 
-            <div class="card" style="padding:1rem;">
-                <h3>Shipping Details</h3>
-                <form id="checkout-form" style="margin-top:0.7rem;">
+            <div class="checkout-panel">
+                <h3><i class="fas fa-map-marker-alt" style="margin-right:0.4rem;"></i>Shipping Details</h3>
+                <form id="checkout-form">
                     <div class="form-group">
                         <label>Full Name</label>
-                        <input type="text" id="co-name" class="form-control" required>
+                        <input type="text" id="co-name" class="form-control" required placeholder="Nguyen Van A">
                     </div>
                     <div class="form-group">
                         <label>Shipping Address</label>
-                        <input type="text" id="co-address" class="form-control" required>
+                        <input type="text" id="co-address" class="form-control" required placeholder="123 Street, District, City">
                     </div>
                     <div class="form-group">
                         <label>Contact Number</label>
-                        <input type="tel" id="co-phone" class="form-control" required>
+                        <input type="tel" id="co-phone" class="form-control" required placeholder="+84 123 456 789">
                     </div>
                     <div class="form-group">
                         <label>Notes (optional)</label>
-                        <textarea id="co-notes" class="form-control" rows="2"></textarea>
+                        <textarea id="co-notes" class="form-control" rows="2" placeholder="Delivery instructions..."></textarea>
                     </div>
                     <div class="form-group">
                         <label>Payment Method</label>
                         <select id="co-payment" class="form-control">
-                            <option value="COD">Cash On Delivery</option>
-                            <option value="QRCode">QR Code (PayOS)</option>
+                            <option value="COD">💵 Cash On Delivery</option>
+                            <option value="QRCode">📱 QR Code (PayOS)</option>
                         </select>
                     </div>
-                    <button type="submit" id="place-order-btn" class="btn btn-primary">Place Order</button>
+                    <button type="submit" id="place-order-btn" class="btn btn-primary">
+                        <i class="fas fa-check" style="margin-right:0.4rem;"></i>Place Order
+                    </button>
                 </form>
             </div>
         </div>
 
         <!-- QR Payment redirect notice -->
-        <div id="qr-redirect-notice" style="display:none;margin-top:1.2rem;">
-            <div class="card" style="padding:1.2rem;text-align:center;border:2px solid var(--blue-600);">
-                <p style="font-size:1.05rem;font-weight:600;color:var(--blue-600);">Redirecting to PayOS payment...</p>
-                <p style="margin-top:0.5rem;color:#555;">You will be redirected to the PayOS payment page to complete your payment via QR code.</p>
-                <div style="margin-top:1rem;">
-                    <span id="qr-countdown" style="font-size:1.4rem;font-weight:700;color:var(--blue-600);">3</span>
-                    <span style="color:#555;"> seconds</span>
+        <div id="qr-redirect-notice" style="display:none;margin-top:1.5rem;">
+            <div class="card" style="padding:1.5rem;text-align:center;">
+                <div style="font-size:2rem;margin-bottom:0.75rem;">📱</div>
+                <p style="font-size:1.05rem;font-weight:700;color:#00d4ff;">Redirecting to PayOS...</p>
+                <p style="margin-top:0.5rem;color:var(--muted);">You will be redirected to complete your payment via QR code.</p>
+                <div style="margin-top:1rem;font-size:1.5rem;font-weight:800;color:#00d4ff;">
+                    <span id="qr-countdown">3</span>s
                 </div>
-                <a id="qr-manual-link" href="#" class="btn btn-primary" style="margin-top:1rem;display:inline-block;width:auto;">
+                <a id="qr-manual-link" href="#" class="btn btn-primary" style="margin-top:1rem;display:inline-block;width:auto;padding:0.7rem 1.8rem;">
                     Click here if not redirected
                 </a>
             </div>

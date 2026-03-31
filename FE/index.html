@@ -3,18 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhoneStore - Modern Smartphone Shop</title>
-    <meta name="description" content="Buy latest smartphones with fast shipping and trusted support.">
+    <title>PhoneStore — Next-Gen Smartphones</title>
+    <meta name="description" content="Buy the latest smartphones with fast shipping and trusted support.">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/home.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
-<body>
+<body class="home-page">
+
+    <!-- ===== HEADER ===== -->
     <header>
         <div class="container navbar">
             <a href="/" class="logo" data-home-link="true">PhoneStore</a>
             <div class="search-bar" id="search-wrapper">
                 <input type="text" id="search-input" placeholder="Search smartphones...">
-                <button onclick="document.getElementById('search-input').dispatchEvent(new Event('input'))"><i class="fas fa-search"></i></button>
+                <button onclick="document.getElementById('search-input').dispatchEvent(new Event('input'))">
+                    <i class="fas fa-search"></i>
+                </button>
             </div>
             <div class="nav-icons">
                 <a href="pages/login.html" id="user-nav-link"><i class="fas fa-user"></i></a>
@@ -26,18 +31,87 @@
         </div>
     </header>
 
-    <main class="container">
-        <section class="hero">
-            <h1>Flagship Phones For Your Next Upgrade</h1>
-            <p style="margin-top:0.7rem;max-width:760px;">Curated iPhone, Samsung, Google and Android devices. Genuine products, clean warranty policy, quick nationwide shipping.</p>
-            <a href="pages/products.html" class="btn btn-primary" style="max-width:240px;margin-top:1.25rem;display:inline-block;">Browse All Products</a>
+    <main>
+
+        <!-- ===== HERO ===== -->
+        <section class="hero-fx">
+            <div class="hero-fx-bg">
+                <div class="orb orb-1"></div>
+                <div class="orb orb-2"></div>
+                <div class="orb orb-3"></div>
+                <div class="grid-lines"></div>
+            </div>
+            <div class="container hero-fx-content">
+                <div class="hero-eyebrow">
+                    <i class="fas fa-bolt"></i> Next-Generation Smartphones
+                </div>
+                <h1 class="hero-fx-title">
+                    Power. Style.<br>
+                    <span class="gradient-text">Reimagined.</span>
+                </h1>
+                <p class="hero-fx-sub">
+                    Curated iPhone, Samsung, Google and Android devices.
+                    Genuine products, clean warranty policy, quick nationwide shipping.
+                </p>
+                <div class="hero-fx-actions">
+                    <a href="pages/products.html" class="btn-fx btn-fx-primary">
+                        Browse All Products <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="#best-sellers" class="btn-fx btn-fx-ghost">
+                        Best Sellers <i class="fas fa-fire"></i>
+                    </a>
+                </div>
+            </div>
         </section>
 
-        <section style="margin-top:2rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
-                <h2>Featured Smartphones</h2>
-                <form id="filter-form" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
-                    <select id="filter-brand" class="form-control" style="width:auto;">
+        <!-- ===== STATS BAR ===== -->
+        <section class="stats-bar">
+            <div class="container stats-inner">
+                <div class="stat-item">
+                    <span class="stat-num">10K+</span>
+                    <span class="stat-label">Happy Customers</span>
+                </div>
+                <div class="stat-div"></div>
+                <div class="stat-item">
+                    <span class="stat-num">500+</span>
+                    <span class="stat-label">Products</span>
+                </div>
+                <div class="stat-div"></div>
+                <div class="stat-item">
+                    <span class="stat-num">4.8<small>★</small></span>
+                    <span class="stat-label">Average Rating</span>
+                </div>
+                <div class="stat-div"></div>
+                <div class="stat-item">
+                    <span class="stat-num"><i class="fas fa-truck" style="font-size:1.5rem;"></i></span>
+                    <span class="stat-label">Free Nationwide Shipping</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== BEST SELLERS ===== -->
+        <section class="section-fx" id="best-sellers">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag">🔥 Top Picks</div>
+                    <h2 class="section-title">Best Sellers</h2>
+                    <p class="section-sub">Our most popular devices loved by thousands of customers</p>
+                </div>
+                <div class="bs-grid" id="best-sellers-grid">
+                    <p style="text-align:center;grid-column:1/-1;color:#475569;">Loading best sellers...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FEATURED PRODUCTS ===== -->
+        <section class="section-fx" id="all-products">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag">📱 Full Catalog</div>
+                    <h2 class="section-title">Featured Smartphones</h2>
+                </div>
+                <form id="filter-form" class="filter-bar-fx">
+                    <select id="filter-brand" class="filter-select-fx">
                         <option value="">All Brands</option>
                         <option>Apple</option>
                         <option>Samsung</option>
@@ -46,45 +120,81 @@
                         <option>OnePlus</option>
                         <option>Sony</option>
                     </select>
-                    <select id="filter-storage" class="form-control" style="width:auto;">
+                    <select id="filter-storage" class="filter-select-fx">
                         <option value="">All Storage</option>
                         <option value="128GB">128GB</option>
                         <option value="256GB">256GB</option>
                         <option value="512GB">512GB</option>
                         <option value="1TB">1TB</option>
                     </select>
-                    <select id="filter-sort" class="form-control" style="width:auto;">
+                    <select id="filter-sort" class="filter-select-fx">
                         <option value="">Newest</option>
-                        <option value="price_asc">Price Low To High</option>
-                        <option value="price_desc">Price High To Low</option>
-                        <option value="name">Name A-Z</option>
+                        <option value="price_asc">Price Low → High</option>
+                        <option value="price_desc">Price High → Low</option>
+                        <option value="name">Name A–Z</option>
                     </select>
-                    <button type="button" id="filter-reset" class="btn btn-secondary" style="width:auto;">Reset</button>
+                    <button type="button" id="filter-reset" class="filter-reset-fx">Reset</button>
                 </form>
-            </div>
-            <div class="product-grid">
-                <p style="text-align:center;grid-column:1/-1;">Loading products...</p>
+                <div class="product-grid">
+                    <p style="text-align:center;grid-column:1/-1;color:#475569;">Loading products...</p>
+                </div>
             </div>
         </section>
+
+        <!-- ===== CUSTOMER REVIEWS ===== -->
+        <section class="section-fx reviews-section-fx" id="reviews">
+            <div class="container">
+                <div class="section-header">
+                    <div class="section-tag">💬 Testimonials</div>
+                    <h2 class="section-title">What Customers Say</h2>
+                    <p class="section-sub">Real reviews from verified buyers across our catalog</p>
+                </div>
+                <div class="reviews-grid-fx" id="home-reviews-grid">
+                    <p style="text-align:center;grid-column:1/-1;color:#475569;">Loading reviews...</p>
+                </div>
+            </div>
+        </section>
+
     </main>
 
+    <!-- ===== FOOTER ===== -->
     <footer>
-        <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;">
+        <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;">
             <div>
-                <h3 style="color:#f8fafc;">PhoneStore</h3>
-                <p style="margin-top:0.5rem;">Trusted destination for genuine smartphones and accessories.</p>
+                <h3 style="color:#f8fafc;font-size:1.3rem;background:linear-gradient(135deg,#00d4ff,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">PhoneStore</h3>
+                <p class="footer-brand-desc" style="margin-top:0.6rem;color:#334155;font-size:0.9rem;line-height:1.65;">Trusted destination for genuine smartphones and accessories. Fast shipping, clean warranty.</p>
+                <div class="footer-social">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
             </div>
             <div>
-                <h4 style="color:#f8fafc;">Quick Links</h4>
-                <ul style="margin-top:0.5rem;display:grid;gap:0.35rem;">
-                    <li><a href="pages/products.html">Products</a></li>
-                    <li><a href="pages/cart.html">Cart</a></li>
-                    <li><a href="pages/login.html">Login</a></li>
+                <h4 style="color:#f8fafc;margin-bottom:0.85rem;">Quick Links</h4>
+                <ul style="display:grid;gap:0.5rem;">
+                    <li><a href="pages/products.html" style="color:#475569;font-size:0.9rem;transition:color 0.2s;">All Products</a></li>
+                    <li><a href="#best-sellers" style="color:#475569;font-size:0.9rem;transition:color 0.2s;">Best Sellers</a></li>
+                    <li><a href="pages/cart.html" style="color:#475569;font-size:0.9rem;transition:color 0.2s;">Cart</a></li>
+                    <li><a href="pages/login.html" style="color:#475569;font-size:0.9rem;transition:color 0.2s;">Login</a></li>
                 </ul>
             </div>
             <div>
-                <h4 style="color:#f8fafc;">Contact</h4>
-                <p style="margin-top:0.5rem;">support@phonestore.com<br>+84 123 456 789</p>
+                <h4 style="color:#f8fafc;margin-bottom:0.85rem;">Contact</h4>
+                <p style="color:#334155;font-size:0.9rem;line-height:1.9;">
+                    <i class="fas fa-envelope" style="color:#00d4ff;margin-right:0.4rem;"></i>support@phonestore.com<br>
+                    <i class="fas fa-phone" style="color:#00d4ff;margin-right:0.4rem;"></i>+84 123 456 789<br>
+                    <i class="fas fa-map-marker-alt" style="color:#00d4ff;margin-right:0.4rem;"></i>Ho Chi Minh City, Vietnam
+                </p>
+            </div>
+            <div>
+                <h4 style="color:#f8fafc;margin-bottom:0.85rem;">We Accept</h4>
+                <p style="color:#334155;font-size:0.9rem;line-height:1.9;">
+                    <i class="fab fa-cc-visa" style="font-size:1.3rem;color:#1a56db;margin-right:0.5rem;"></i>
+                    <i class="fab fa-cc-mastercard" style="font-size:1.3rem;color:#eb5757;margin-right:0.5rem;"></i>
+                    <i class="fab fa-cc-paypal" style="font-size:1.3rem;color:#009cde;"></i>
+                </p>
+                <p style="margin-top:1rem;color:#334155;font-size:0.82rem;">© 2026 PhoneStore. All rights reserved.</p>
             </div>
         </div>
     </footer>

@@ -3,18 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Product Detail - PhoneStore</title>
+    <title>Product Detail — PhoneStore</title>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin-top:1.2rem; }
-        .product-image-main { width:100%; height:380px; object-fit:contain; border-radius:14px; background:#fff; padding:1rem; box-shadow:var(--shadow-soft); }
-        .spec-table { width:100%; border-collapse:collapse; margin-top:0.7rem; }
-        .spec-table td { padding:0.55rem 0.8rem; border-bottom:1px solid var(--border); }
-        .spec-table td:first-child { font-weight:700; width:38%; }
-        .review-card { padding:0.9rem; border-radius:12px; background:#fff; border:1px solid var(--border); margin-bottom:0.7rem; }
-        .related-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:0.8rem; margin-top:0.8rem; }
-        @media (max-width: 860px) { .detail-grid { grid-template-columns:1fr; } }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .product-image-main {
+            width: 100%;
+            height: 380px;
+            object-fit: contain;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(0,212,255,0.12);
+            padding: 1rem;
+            box-shadow: var(--shadow-soft);
+        }
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.9rem;
+            margin-top: 0.9rem;
+        }
+        .section-divider {
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            margin: 2.5rem 0 1.5rem;
+        }
+        .section-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0,212,255,0.08);
+            border: 1px solid rgba(0,212,255,0.2);
+            border-radius: 999px;
+            color: #00d4ff;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 0.28rem 0.85rem;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+        .add-review-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(124,58,237,0.2);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-top: 1rem;
+        }
+        @media (max-width: 860px) {
+            .detail-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -22,41 +66,58 @@
         <div class="container navbar">
             <a href="/" class="logo" data-home-link="true">PhoneStore</a>
             <div class="nav-icons">
-                <a href="/" data-home-link="true">Shop</a>
-                <a href="login.html"><i class="fas fa-user"></i></a>
-                <a href="cart.html" class="cart-icon"><i class="fas fa-shopping-cart"></i><span id="cart-badge" class="cart-badge">0</span></a>
+                <a href="/" data-home-link="true"><i class="fas fa-store"></i> Shop</a>
+                <a href="login.html" id="user-nav-link"><i class="fas fa-user"></i></a>
+                <a href="cart.html" class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-badge" class="cart-badge">0</span>
+                </a>
             </div>
         </div>
     </header>
 
-    <main class="container">
-        <div id="product-detail-container"><p style="text-align:center;margin-top:4rem;">Loading product details...</p></div>
+    <main class="container" style="padding-top:0.5rem;padding-bottom:3rem;">
+        <div id="product-detail-container">
+            <p style="text-align:center;margin-top:4rem;color:var(--muted);">Loading product details...</p>
+        </div>
 
-        <section style="margin-top:2rem;">
-            <h2>Customer Reviews</h2>
-            <div id="reviews-list" style="margin-top:0.8rem;"></div>
-            <div id="add-review-section" class="card" style="padding:1rem;margin-top:1rem;display:none;">
-                <h3>Leave A Review</h3>
-                <form id="review-form" style="margin-top:0.6rem;">
-                    <div style="margin-bottom:0.7rem;">
+        <hr class="section-divider">
+
+        <section>
+            <div class="section-label"><i class="fas fa-comments"></i> Customer Reviews</div>
+            <div id="reviews-list" style="margin-top:0.9rem;"></div>
+
+            <div id="add-review-section" class="add-review-card" style="display:none;">
+                <h3 style="margin-bottom:1rem;font-size:1.1rem;">Leave A Review</h3>
+                <form id="review-form">
+                    <div class="form-group">
                         <label>Rating</label>
                         <select id="review-rating" class="form-control" style="max-width:220px;">
-                            <option value="5">5 Stars</option>
-                            <option value="4">4 Stars</option>
-                            <option value="3">3 Stars</option>
-                            <option value="2">2 Stars</option>
-                            <option value="1">1 Star</option>
+                            <option value="5">★★★★★ 5 Stars</option>
+                            <option value="4">★★★★☆ 4 Stars</option>
+                            <option value="3">★★★☆☆ 3 Stars</option>
+                            <option value="2">★★☆☆☆ 2 Stars</option>
+                            <option value="1">★☆☆☆☆ 1 Star</option>
                         </select>
                     </div>
-                    <textarea id="review-content" class="form-control" placeholder="Share your experience..." rows="3" required></textarea>
-                    <button type="submit" class="btn btn-primary" style="width:auto;margin-top:0.7rem;">Submit Review</button>
+                    <div class="form-group">
+                        <label>Your Review</label>
+                        <textarea id="review-content" class="form-control" placeholder="Share your experience with this product..." rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:auto;padding:0.65rem 1.5rem;">
+                        <i class="fas fa-paper-plane" style="margin-right:0.4rem;"></i> Submit Review
+                    </button>
                 </form>
             </div>
         </section>
 
-        <section style="margin-top:2rem;margin-bottom:2rem;">
-            <h2>Related Products</h2>
-            <div class="related-grid" id="related-products"><p>Loading...</p></div>
+        <hr class="section-divider">
+
+        <section>
+            <div class="section-label"><i class="fas fa-layer-group"></i> Related Products</div>
+            <div class="related-grid" id="related-products">
+                <p style="color:var(--muted);">Loading...</p>
+            </div>
         </section>
     </main>
 

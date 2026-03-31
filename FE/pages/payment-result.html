@@ -3,33 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Payment Result - PhoneStore</title>
+    <title>Payment Result — PhoneStore</title>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         .result-container {
-            max-width: 500px;
+            max-width: 520px;
             margin: 4rem auto;
             text-align: center;
-            padding: 2rem;
+            padding: 1rem;
         }
         .result-icon {
             font-size: 4rem;
-            margin-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            animation: rise-in 0.4s ease;
         }
-        .result-icon.success { color: #16a34a; }
-        .result-icon.failed  { color: #dc2626; }
         .result-card {
-            border-radius: 16px;
+            border-radius: 20px;
             padding: 2rem;
-            margin-top: 1rem;
+            margin-top: 0.5rem;
+            animation: rise-in 0.5s ease 0.1s both;
         }
-        .result-card.success { background: #d1fae5; border: 2px solid #16a34a; }
-        .result-card.failed  { background: #fee2e2; border: 2px solid #dc2626; }
-        .result-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.5rem; }
-        .result-subtitle { color: #555; margin-bottom: 1.5rem; }
+        .result-card.success {
+            background: rgba(52,211,153,0.07);
+            border: 1px solid rgba(52,211,153,0.35);
+        }
+        .result-card.failed {
+            background: rgba(248,113,113,0.07);
+            border: 1px solid rgba(248,113,113,0.35);
+        }
+        .result-card.pending-card {
+            background: rgba(245,158,11,0.07);
+            border: 1px solid rgba(245,158,11,0.35);
+        }
+        .result-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem; color: #f1f5f9; }
+        .result-subtitle { color: #64748b; margin-bottom: 1.5rem; font-size: 0.95rem; }
         .btn-group { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
-        .order-info { margin: 1rem 0; padding: 0.75rem; background: rgba(255,255,255,0.6); border-radius: 8px; font-size: 0.95rem; }
-        .loading { color: #555; font-size: 1.1rem; }
+        .order-info {
+            margin: 1rem 0;
+            padding: 0.85rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            font-size: 0.92rem;
+            color: #94a3b8;
+        }
+        .loading { color: #64748b; font-size: 1.05rem; }
+        .result-icon.success { color: #34d399; }
+        .result-icon.failed { color: #f87171; }
+        .result-icon.pending { color: #f59e0b; }
     </style>
 </head>
 <body>
@@ -40,43 +61,58 @@
     </header>
 
     <main class="container result-container">
-        <div id="loading" class="loading">Processing payment result...</div>
+        <div id="loading" class="loading">
+            <i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#00d4ff;margin-bottom:1rem;display:block;"></i>
+            Processing payment result...
+        </div>
 
         <div id="success-result" style="display:none;">
-            <div class="result-icon success">✓</div>
+            <div class="result-icon success"><i class="fas fa-check-circle"></i></div>
             <div class="result-card success">
-                <div class="result-title" style="color:#16a34a;">Payment Successful!</div>
-                <div class="result-subtitle">Your payment has been confirmed.</div>
+                <div class="result-title">Payment Successful!</div>
+                <div class="result-subtitle">Your payment has been confirmed. Thank you!</div>
                 <div class="order-info" id="success-order-info"></div>
                 <div class="btn-group">
-                    <a id="view-orders-link" href="#" class="btn btn-primary">View My Orders</a>
-                    <a id="continue-shopping-link" href="/" class="btn btn-secondary">Continue Shopping</a>
+                    <a id="view-orders-link" href="#" class="btn btn-primary" style="width:auto;padding:0.7rem 1.5rem;">
+                        <i class="fas fa-history" style="margin-right:0.4rem;"></i>View Orders
+                    </a>
+                    <a id="continue-shopping-link" href="/" class="btn btn-secondary" style="width:auto;padding:0.7rem 1.5rem;">
+                        Continue Shopping
+                    </a>
                 </div>
             </div>
         </div>
 
         <div id="cancelled-result" style="display:none;">
-            <div class="result-icon failed">✕</div>
+            <div class="result-icon failed"><i class="fas fa-times-circle"></i></div>
             <div class="result-card failed">
-                <div class="result-title" style="color:#dc2626;">Payment Cancelled</div>
+                <div class="result-title">Payment Cancelled</div>
                 <div class="result-subtitle">Your payment was cancelled. Your order is still saved.</div>
                 <div class="order-info" id="cancelled-order-info"></div>
                 <div class="btn-group">
-                    <a id="retry-payment-link" href="#" class="btn btn-primary">Retry Payment</a>
-                    <a id="cancel-view-orders-link" href="#" class="btn btn-secondary">View My Orders</a>
+                    <a id="retry-payment-link" href="#" class="btn btn-primary" style="width:auto;padding:0.7rem 1.5rem;">
+                        <i class="fas fa-redo" style="margin-right:0.4rem;"></i>Retry Payment
+                    </a>
+                    <a id="cancel-view-orders-link" href="#" class="btn btn-secondary" style="width:auto;padding:0.7rem 1.5rem;">
+                        View Orders
+                    </a>
                 </div>
             </div>
         </div>
 
         <div id="pending-result" style="display:none;">
-            <div class="result-icon" style="color:#d97706;">⏳</div>
-            <div class="result-card" style="background:#fef3c7;border:2px solid #d97706;">
-                <div class="result-title" style="color:#d97706;">Payment Pending</div>
+            <div class="result-icon pending"><i class="fas fa-clock"></i></div>
+            <div class="result-card pending-card">
+                <div class="result-title">Payment Pending</div>
                 <div class="result-subtitle">Your order has been placed. Payment confirmation is pending.</div>
                 <div class="order-info" id="pending-order-info"></div>
                 <div class="btn-group">
-                    <a id="pending-view-orders-link" href="#" class="btn btn-primary">View My Orders</a>
-                    <a id="pending-home-link" href="/" class="btn btn-secondary">Continue Shopping</a>
+                    <a id="pending-view-orders-link" href="#" class="btn btn-primary" style="width:auto;padding:0.7rem 1.5rem;">
+                        <i class="fas fa-history" style="margin-right:0.4rem;"></i>View Orders
+                    </a>
+                    <a id="pending-home-link" href="/" class="btn btn-secondary" style="width:auto;padding:0.7rem 1.5rem;">
+                        Continue Shopping
+                    </a>
                 </div>
             </div>
         </div>
@@ -88,11 +124,10 @@
             const params = new URLSearchParams(window.location.search);
             const orderId = params.get("orderId");
             const cancelled = params.get("cancelled") === "true";
-            const code = params.get("code"); // PayOS return code: "00" = success
+            const code = params.get("code");
 
             const loading = document.getElementById("loading");
 
-            // Build page links
             const ordersUrl = getPageUrl("profile.html");
             document.querySelectorAll("[data-home-link='true']").forEach(el => el.href = getHomeUrl());
             document.getElementById("view-orders-link").href = ordersUrl;
@@ -105,7 +140,6 @@
                 document.getElementById("retry-payment-link").href = getPageUrl("checkout.html");
             }
 
-            // PayOS success: code === "00" and cancel !== true
             const isSuccess = code === "00" && !cancelled;
             const isCancelled = cancelled || (code && code !== "00");
 
@@ -114,18 +148,17 @@
             if (isSuccess) {
                 document.getElementById("success-result").style.display = "block";
                 if (orderId) {
-                    document.getElementById("success-order-info").textContent = `Order #${orderId} - Payment received.`;
+                    document.getElementById("success-order-info").textContent = `Order #${orderId} — Payment received`;
                 }
             } else if (isCancelled) {
                 document.getElementById("cancelled-result").style.display = "block";
                 if (orderId) {
-                    document.getElementById("cancelled-order-info").textContent = `Order #${orderId} - Payment was not completed.`;
+                    document.getElementById("cancelled-order-info").textContent = `Order #${orderId} — Payment was not completed`;
                 }
             } else {
-                // No clear status - show pending
                 document.getElementById("pending-result").style.display = "block";
                 if (orderId) {
-                    document.getElementById("pending-order-info").textContent = `Order #${orderId} - Awaiting payment confirmation.`;
+                    document.getElementById("pending-order-info").textContent = `Order #${orderId} — Awaiting payment confirmation`;
                 }
             }
         }

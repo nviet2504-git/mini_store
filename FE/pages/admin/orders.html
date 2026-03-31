@@ -3,27 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Orders - Admin</title>
+    <title>Manage Orders — Admin</title>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .status-select {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-family: inherit;
+            font-size: 0.82rem;
+            padding: 0.4rem 0.7rem;
+            cursor: pointer;
+            max-width: 150px;
+            outline: none;
+        }
+        .status-select:focus { border-color: rgba(0,212,255,0.4); }
+        .status-select option { background: #0d1117; }
+        .order-detail-row { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.88rem; }
+        .order-detail-row:last-child { border-bottom: none; }
+    </style>
 </head>
 <body>
     <div class="admin-layout">
         <aside class="sidebar">
-            <h2 style="margin-bottom:1rem;color:#f8fafc;padding:0 0.5rem;">Admin Panel</h2>
+            <h2>Admin Panel</h2>
             <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
             <a href="products.html"><i class="fas fa-box"></i> Products</a>
             <a href="orders.html" class="active"><i class="fas fa-shopping-cart"></i> Orders</a>
             <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
             <a href="users.html"><i class="fas fa-users"></i> Users</a>
-            <a href="#" onclick="event.preventDefault(); goHome();"><i class="fas fa-arrow-left"></i> Back to Store</a>
+            <a href="#" onclick="event.preventDefault(); goHome();" style="margin-top:0.5rem;border-top:1px solid rgba(255,255,255,0.06);padding-top:0.9rem;">
+                <i class="fas fa-arrow-left"></i> Back to Store
+            </a>
         </aside>
 
         <main class="main-content">
-            <h1 style="margin-bottom:0.7rem;">Orders</h1>
+            <h1 style="margin-bottom:1rem;font-size:1.6rem;"><i class="fas fa-shopping-cart" style="color:#00d4ff;margin-right:0.6rem;"></i>Orders</h1>
             <table class="table-admin">
-                <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
-                <tbody id="orders-table"><tr><td colspan="7" style="text-align:center;">Loading...</td></tr></tbody>
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-table">
+                    <tr><td colspan="7" style="text-align:center;color:var(--muted);">Loading...</td></tr>
+                </tbody>
             </table>
         </main>
     </div>
@@ -51,17 +83,21 @@
                 const tb = document.getElementById("orders-table");
                 tb.innerHTML = orders.map((o) => `
                     <tr>
-                        <td><strong>#${o.id}</strong></td>
-                        <td><small>${new Date(o.orderDate).toLocaleString()}</small></td>
-                        <td><small>${o.contactNumber}<br>${o.shippingAddress}</small></td>
-                        <td><strong>$${o.totalAmount.toLocaleString()}</strong></td>
-                        <td>${o.paymentMethod}</td>
+                        <td><strong style="color:#00d4ff;">#${o.id}</strong></td>
+                        <td><small style="color:#64748b;">${new Date(o.orderDate).toLocaleString()}</small></td>
+                        <td><small style="color:#94a3b8;">${o.contactNumber}<br>${o.shippingAddress}</small></td>
+                        <td><strong style="color:#00d4ff;">$${o.totalAmount.toLocaleString()}</strong></td>
+                        <td style="color:#94a3b8;">${o.paymentMethod}</td>
                         <td>
-                            <select onchange="updateStatus(${o.id}, this.value)" class="form-control" style="max-width:150px;">
+                            <select class="status-select" onchange="updateStatus(${o.id}, this.value)">
                                 ${statuses.map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
                             </select>
                         </td>
-                        <td><button class="btn btn-secondary" style="padding:0.4rem 0.7rem;" onclick="viewDetails(${o.id})">View</button></td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding:0.38rem 0.7rem;font-size:0.82rem;width:auto;" onclick="viewDetails(${o.id})">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                        </td>
                     </tr>`).join("");
             } catch {
                 document.getElementById("orders-table").innerHTML = "<tr><td colspan='7' style='text-align:center;color:var(--danger);'>Cannot load orders.</td></tr>";
@@ -84,32 +120,34 @@
             try {
                 const o = await apiJson(`/orders/${id}`);
                 document.getElementById("modal-body").innerHTML = `
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
-                        <h2>Order #${o.id}</h2>
-                        <button onclick="document.getElementById('details-modal').style.display='none'" class="btn btn-secondary" style="width:32px;height:32px;padding:0;">x</button>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h2 style="font-size:1.2rem;color:#00d4ff;">Order #${o.id}</h2>
+                        <button onclick="document.getElementById('details-modal').style.display='none'" class="btn btn-secondary" style="width:32px;height:32px;padding:0;font-size:1rem;">✕</button>
                     </div>
-                    <p><strong>Status:</strong> <span class="badge ${o.status.toLowerCase()}">${o.status}</span></p>
-                    <p><strong>Date:</strong> ${new Date(o.orderDate).toLocaleString()}</p>
-                    <p><strong>User ID:</strong> ${o.userId}</p>
-                    <p><strong>Notes:</strong> ${o.notes || "None"}</p>
-                    <h3 style="margin-top:0.7rem;">Items</h3>
-                    <table style="width:100%;margin-top:0.5rem;border-collapse:collapse;">
-                        <tr style="border-bottom:2px solid var(--border);">
-                            <th style="text-align:left;padding-bottom:0.4rem;">Product</th>
-                            <th style="text-align:right;padding-bottom:0.4rem;">Price</th>
-                            <th style="text-align:center;padding-bottom:0.4rem;">Qty</th>
-                            <th style="text-align:right;padding-bottom:0.4rem;">Subtotal</th>
+                    <div style="display:grid;gap:0.4rem;margin-bottom:1rem;font-size:0.88rem;">
+                        <div class="order-detail-row"><span style="color:#64748b;">Status</span> <span class="badge ${o.status.toLowerCase()}">${o.status}</span></div>
+                        <div class="order-detail-row"><span style="color:#64748b;">Date</span> <span style="color:#94a3b8;">${new Date(o.orderDate).toLocaleString()}</span></div>
+                        <div class="order-detail-row"><span style="color:#64748b;">User ID</span> <span style="color:#94a3b8;">${o.userId}</span></div>
+                        <div class="order-detail-row"><span style="color:#64748b;">Notes</span> <span style="color:#94a3b8;">${o.notes || "None"}</span></div>
+                    </div>
+                    <h3 style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.8px;color:#00d4ff;margin-bottom:0.75rem;">Items</h3>
+                    <table style="width:100%;border-collapse:collapse;">
+                        <tr style="border-bottom:1px solid rgba(0,212,255,0.15);">
+                            <th style="text-align:left;padding-bottom:0.5rem;font-size:0.8rem;color:#475569;text-transform:uppercase;">Product</th>
+                            <th style="text-align:right;padding-bottom:0.5rem;font-size:0.8rem;color:#475569;text-transform:uppercase;">Price</th>
+                            <th style="text-align:center;padding-bottom:0.5rem;font-size:0.8rem;color:#475569;text-transform:uppercase;">Qty</th>
+                            <th style="text-align:right;padding-bottom:0.5rem;font-size:0.8rem;color:#475569;text-transform:uppercase;">Total</th>
                         </tr>
                         ${(o.items || []).map((i) => `
-                            <tr style="border-bottom:1px solid var(--border);">
-                                <td style="padding:0.35rem 0;">${i.productName}</td>
-                                <td style="text-align:right;padding:0.35rem 0;">$${i.unitPrice.toLocaleString()}</td>
-                                <td style="text-align:center;padding:0.35rem 0;">${i.quantity}</td>
-                                <td style="text-align:right;padding:0.35rem 0;">$${(i.unitPrice * i.quantity).toLocaleString()}</td>
+                            <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                                <td style="padding:0.5rem 0;color:#94a3b8;">${i.productName}</td>
+                                <td style="text-align:right;padding:0.5rem 0;color:#64748b;">$${i.unitPrice.toLocaleString()}</td>
+                                <td style="text-align:center;padding:0.5rem 0;color:#94a3b8;">${i.quantity}</td>
+                                <td style="text-align:right;padding:0.5rem 0;color:#e2e8f0;font-weight:700;">$${(i.unitPrice * i.quantity).toLocaleString()}</td>
                             </tr>`).join("")}
                         <tr>
-                            <th colspan="3" style="text-align:right;padding-top:0.6rem;">Total:</th>
-                            <th style="text-align:right;padding-top:0.6rem;color:var(--blue-600);">$${o.totalAmount.toLocaleString()}</th>
+                            <td colspan="3" style="text-align:right;padding-top:0.8rem;color:#64748b;font-weight:700;font-size:0.9rem;">Total:</td>
+                            <td style="text-align:right;padding-top:0.8rem;color:#00d4ff;font-weight:800;font-size:1.1rem;">$${o.totalAmount.toLocaleString()}</td>
                         </tr>
                     </table>
                 `;

@@ -13,6 +13,8 @@ async function initApp() {
         await loadProducts();
         setupSearch();
         setupFilters();
+        loadBestSellers();
+        loadHomeReviews();
     }
 }
 
@@ -291,6 +293,81 @@ function showToast(msg) {
     toast.textContent = msg;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 2600);
+}
+
+async function loadBestSellers() {
+    const grid = document.getElementById("best-sellers-grid");
+    if (!grid) return;
+    try {
+        const products = await apiJson("/products?sort=price_desc");
+        const top = products.slice(0, 4);
+        if (!top.length) { grid.innerHTML = ""; return; }
+        grid.innerHTML = top.map((p) => {
+            const imgs = parseImageUrls(p.imageUrls);
+            const imgSrc = imgs.length ? imgs[0] : `https://via.placeholder.com/300x220?text=${encodeURIComponent(p.name)}`;
+            const priceHtml = p.discountedPrice
+                ? `<span class="bs-price-original">$${p.price.toLocaleString()}</span><span class="bs-price">$${p.discountedPrice.toLocaleString()}</span>`
+                : `<span class="bs-price">$${p.price.toLocaleString()}</span>`;
+            return `
+            <div class="bs-card">
+                <span class="bs-badge">Best Seller</span>
+                <img src="${imgSrc}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/300x220?text=${encodeURIComponent(p.name)}'">
+                <div class="bs-body">
+                    <small class="bs-brand">${p.brand}</small>
+                    <h3>${p.name}</h3>
+                    <div class="bs-rating">
+                        <span class="bs-stars">★★★★★</span>
+                        <span class="bs-rating-num">4.8 (120+ reviews)</span>
+                    </div>
+                    <div class="bs-price-row">${priceHtml}</div>
+                    <a href="${getPageUrl(`product-detail.html?id=${p.id}`)}" class="btn-fx btn-fx-primary">
+                        View Details <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>`;
+        }).join("");
+    } catch {
+        grid.innerHTML = "<p style=\"text-align:center;grid-column:1/-1;color:#475569;\">Could not load best sellers.</p>";
+    }
+}
+
+async function loadHomeReviews() {
+    const grid = document.getElementById("home-reviews-grid");
+    if (!grid) return;
+    try {
+        const products = await apiJson("/products?sort=price_desc");
+        const top = products.slice(0, 6);
+        const reviewArrays = await Promise.all(
+            top.map((p) => apiJson(`/reviews/product/${p.id}`).catch(() => []).then((rs) => rs.map((r) => ({ ...r, productName: p.name }))))
+        );
+        const all = reviewArrays.flat().filter((r) => r.content && r.content.trim().length > 15);
+        if (!all.length) {
+            grid.innerHTML = "<p style=\"text-align:center;grid-column:1/-1;color:#475569;\">No reviews yet. Be the first to review!</p>";
+            return;
+        }
+        const shown = all.slice(0, 6);
+        grid.innerHTML = shown.map((r) => {
+            const initials = (r.userName || r.username || "VB").slice(0, 2).toUpperCase();
+            const stars = "★".repeat(Math.max(0, Math.min(5, r.rating || 5))) + "☆".repeat(5 - Math.max(0, Math.min(5, r.rating || 5)));
+            const date = r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+            const content = r.content.length > 160 ? r.content.slice(0, 157) + "…" : r.content;
+            return `
+            <div class="review-card-fx">
+                <div class="review-header-fx">
+                    <div class="review-avatar-fx">${initials}</div>
+                    <div class="review-meta-fx">
+                        <div class="review-name-fx">${r.userName || r.username || "Verified Buyer"}</div>
+                        <div class="review-product-fx">${r.productName || ""}</div>
+                        <div class="review-stars-fx">${stars}</div>
+                    </div>
+                    <div class="review-date-fx">${date}</div>
+                </div>
+                <p class="review-content-fx">"${content}"</p>
+            </div>`;
+        }).join("");
+    } catch {
+        grid.innerHTML = "<p style=\"text-align:center;grid-column:1/-1;color:#475569;\">Could not load reviews.</p>";
+    }
 }
 
 function safeJsonParse(str, fallback) {

@@ -1,29 +1,52 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap");
 
+/* =====================================================
+   DESIGN TOKENS — FUTURISTIC DARK THEME
+   ===================================================== */
 :root {
-    --brand-900: #0f172a;
-    --brand-800: #1e293b;
-    --brand-700: #334155;
-    --brand-600: #475569;
-    --blue-600: #2563eb;
-    --blue-500: #3b82f6;
+    /* Text hierarchy (light on dark) */
+    --brand-900: #e2e8f0;
+    --brand-800: #cbd5e1;
+    --brand-700: #94a3b8;
+    --brand-600: #64748b;
+
+    /* Accent colours */
+    --blue-600: #00d4ff;
+    --blue-500: #0284c7;
     --cyan-400: #22d3ee;
     --amber-500: #f59e0b;
-    --bg: #f4f7fb;
-    --panel: #ffffff;
-    --text: #0f172a;
+    --purple: #7c3aed;
+
+    /* Surface / layout */
+    --bg: #050816;
+    --bg-2: #0a0f1e;
+    --panel: rgba(255, 255, 255, 0.04);
+    --panel-solid: #0d1117;
+    --text: #e2e8f0;
     --muted: #64748b;
-    --border: #dbe5f3;
-    --danger: #dc2626;
-    --success: #059669;
+    --border: rgba(0, 212, 255, 0.15);
+    --border-subtle: rgba(255, 255, 255, 0.07);
+
+    /* Status */
+    --danger: #f87171;
+    --success: #34d399;
+
+    /* Radius */
     --radius-xl: 20px;
     --radius-lg: 14px;
     --radius-sm: 8px;
-    --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
-    --shadow-hover: 0 18px 40px rgba(37, 99, 235, 0.15);
-    --bg-gradient: radial-gradient(1100px 600px at 10% -20%, #cde7ff 0%, rgba(205, 231, 255, 0) 55%), radial-gradient(800px 500px at 110% 0%, #d1fae5 0%, rgba(209, 250, 229, 0) 45%), #f4f7fb;
+
+    /* Shadows */
+    --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.4);
+    --shadow-hover: 0 0 30px rgba(0, 212, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.5);
+
+    /* Page gradient */
+    --bg-gradient: #050816;
 }
 
+/* =====================================================
+   RESET & BASE
+   ===================================================== */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -32,14 +55,21 @@
 
 body {
     background: var(--bg-gradient);
+    background-image:
+        linear-gradient(rgba(0, 212, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    background-attachment: fixed;
     color: var(--text);
     font-family: "Manrope", system-ui, -apple-system, sans-serif;
     line-height: 1.55;
+    min-height: 100vh;
 }
 
 h1, h2, h3, h4 {
     font-family: "Sora", "Manrope", sans-serif;
     line-height: 1.2;
+    color: #f1f5f9;
 }
 
 a {
@@ -51,16 +81,23 @@ ul {
     list-style: none;
 }
 
+/* =====================================================
+   LAYOUT
+   ===================================================== */
 .container {
     margin: 0 auto;
     max-width: 1200px;
     padding: 0 1rem;
 }
 
+/* =====================================================
+   HEADER & NAVBAR
+   ===================================================== */
 header {
-    backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.82);
-    border-bottom: 1px solid rgba(219, 229, 243, 0.8);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: rgba(5, 8, 22, 0.88);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.15);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -75,10 +112,13 @@ header {
 }
 
 .logo {
-    color: var(--brand-900);
-    font-size: 1.25rem;
+    background: linear-gradient(135deg, #00d4ff, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.35rem;
     font-weight: 800;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.3px;
 }
 
 .search-bar {
@@ -88,26 +128,41 @@ header {
 }
 
 .search-bar input {
-    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 212, 255, 0.2);
     border-radius: 999px;
-    color: var(--brand-900);
+    color: var(--text);
     padding: 0.72rem 1rem;
     width: 100%;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+}
+
+.search-bar input::placeholder {
+    color: #475569;
+}
+
+.search-bar input:focus {
+    border-color: rgba(0, 212, 255, 0.5);
+    box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.08);
 }
 
 .search-bar button {
-    background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
+    background: linear-gradient(135deg, #00d4ff, #0284c7);
     border: 0;
     border-radius: 999px;
-    color: #fff;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+    color: #050816;
     cursor: pointer;
     font-weight: 700;
     margin-left: 0.5rem;
     min-width: 44px;
-    transition: transform 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .search-bar button:hover {
+    box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
     transform: translateY(-1px);
 }
 
@@ -118,8 +173,13 @@ header {
 }
 
 .nav-icons a {
-    color: var(--brand-700);
-    font-weight: 700;
+    color: #94a3b8;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.nav-icons a:hover {
+    color: #00d4ff;
 }
 
 .cart-icon {
@@ -129,8 +189,9 @@ header {
 
 .cart-badge {
     align-items: center;
-    background: linear-gradient(135deg, var(--amber-500), #f97316);
+    background: linear-gradient(135deg, #f59e0b, #f97316);
     border-radius: 999px;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
     color: #fff;
     display: inline-flex;
     font-size: 0.7rem;
@@ -144,11 +205,15 @@ header {
     top: -8px;
 }
 
+/* =====================================================
+   HERO (shared base — landing page extends in home.css)
+   ===================================================== */
 .hero {
     animation: rise-in 0.45s ease;
-    background: linear-gradient(125deg, var(--brand-900), #1d4ed8 45%, #0891b2);
+    background: linear-gradient(125deg, #030712, #1d4ed8 45%, #0891b2);
+    border: 1px solid rgba(0, 212, 255, 0.2);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 0 60px rgba(0, 212, 255, 0.1), var(--shadow-soft);
     color: #fff;
     margin-top: 1.5rem;
     overflow: hidden;
@@ -157,7 +222,7 @@ header {
 }
 
 .hero:before {
-    background: radial-gradient(350px 150px at 80% 20%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0));
+    background: radial-gradient(350px 150px at 80% 20%, rgba(255, 255, 255, 0.12), transparent);
     content: "";
     inset: 0;
     position: absolute;
@@ -169,6 +234,9 @@ header {
     position: relative;
 }
 
+/* =====================================================
+   PRODUCT GRID & CARDS
+   ===================================================== */
 .product-grid {
     display: grid;
     gap: 1.4rem;
@@ -179,16 +247,17 @@ header {
 .card {
     animation: rise-in 0.35s ease;
     background: var(--panel);
-    border: 1px solid rgba(219, 229, 243, 0.9);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-soft);
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .card:hover {
+    border-color: rgba(0, 212, 255, 0.35);
     box-shadow: var(--shadow-hover);
-    transform: translateY(-4px);
+    transform: translateY(-5px);
 }
 
 .card-body {
@@ -198,6 +267,7 @@ header {
 .card-title {
     font-size: 1.04rem;
     font-weight: 700;
+    color: #f1f5f9;
 }
 
 .card-price {
@@ -210,11 +280,15 @@ header {
     gap: 0.5rem;
 }
 
+/* =====================================================
+   BUTTONS
+   ===================================================== */
 .btn {
     border: 0;
     border-radius: 10px;
     cursor: pointer;
     display: inline-block;
+    font-family: inherit;
     font-weight: 700;
     padding: 0.62rem 1rem;
     text-align: center;
@@ -222,82 +296,128 @@ header {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, var(--blue-600), var(--blue-500));
-    color: #fff;
+    background: linear-gradient(135deg, #00d4ff, #0284c7);
+    box-shadow: 0 0 22px rgba(0, 212, 255, 0.25);
+    color: #050816;
     width: 100%;
 }
 
 .btn-primary:hover {
+    box-shadow: 0 0 35px rgba(0, 212, 255, 0.5);
     transform: translateY(-1px);
 }
 
 .btn-primary:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: 0.5;
 }
 
 .btn-secondary {
-    background: #e9f1ff;
-    color: #1d4ed8;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
 }
 
 .btn-secondary:hover {
-    background: #d8e8ff;
+    background: rgba(0, 212, 255, 0.08);
+    border-color: rgba(0, 212, 255, 0.3);
+    color: #00d4ff;
 }
 
+/* =====================================================
+   FORMS
+   ===================================================== */
 .form-group {
     margin-bottom: 1rem;
 }
 
 .form-group label {
-    color: var(--brand-700);
+    color: #94a3b8;
     display: block;
     font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0.3px;
     margin-bottom: 0.45rem;
+    text-transform: uppercase;
 }
 
 .form-control,
 .form-group input,
 .form-group select,
 .form-group textarea {
-    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 10px;
-    color: var(--brand-900);
+    color: #e2e8f0;
     font-family: inherit;
     font-size: 0.95rem;
-    padding: 0.68rem 0.82rem;
+    padding: 0.7rem 0.85rem;
     width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+}
+
+.form-control::placeholder,
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #334155;
 }
 
 .form-control:focus,
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-    border-color: #7fb4ff;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
-    outline: none;
+    border-color: rgba(0, 212, 255, 0.5);
+    box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.08);
 }
 
+select option {
+    background: #0d1117;
+    color: #e2e8f0;
+}
+
+/* =====================================================
+   FOOTER
+   ===================================================== */
 footer {
-    background: linear-gradient(180deg, #0f172a, #111827);
-    color: #cbd5e1;
+    background: linear-gradient(180deg, #030712, #050816);
+    border-top: 1px solid rgba(0, 212, 255, 0.1);
+    color: #475569;
     margin-top: 3rem;
     padding: 3rem 1rem;
 }
 
+footer h3,
+footer h4 {
+    color: #f8fafc !important;
+    margin-bottom: 0.75rem;
+}
+
+footer a:hover {
+    color: #00d4ff;
+}
+
+/* =====================================================
+   TOAST
+   ===================================================== */
 .toast {
     animation: slide-in 0.25s ease;
-    background: #0f172a;
+    background: rgba(13, 17, 23, 0.96);
+    border: 1px solid rgba(0, 212, 255, 0.3);
     border-radius: 12px;
     bottom: 2rem;
-    box-shadow: var(--shadow-soft);
-    color: #fff;
-    padding: 0.8rem 1.1rem;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 0 25px rgba(0, 212, 255, 0.1), var(--shadow-soft);
+    color: #e2e8f0;
+    padding: 0.85rem 1.2rem;
     position: fixed;
     right: 2rem;
     z-index: 1000;
 }
 
+/* =====================================================
+   BADGES
+   ===================================================== */
 .badge {
     border-radius: 999px;
     display: inline-block;
@@ -307,63 +427,77 @@ footer {
 }
 
 .badge.pending {
-    background: #fef3c7;
-    color: #92400e;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
 }
 
 .badge.processing {
-    background: #dbeafe;
-    color: #1e40af;
+    background: rgba(0, 212, 255, 0.1);
+    border: 1px solid rgba(0, 212, 255, 0.25);
+    color: #00d4ff;
 }
 
 .badge.shipping {
-    background: #e0e7ff;
-    color: #3730a3;
+    background: rgba(124, 58, 237, 0.15);
+    border: 1px solid rgba(124, 58, 237, 0.3);
+    color: #a78bfa;
 }
 
 .badge.completed,
 .badge.approved {
-    background: #d1fae5;
-    color: #065f46;
+    background: rgba(52, 211, 153, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    color: #34d399;
 }
 
 .badge.cancelled,
 .badge.rejected {
-    background: #fee2e2;
-    color: #991b1b;
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.25);
+    color: #f87171;
 }
 
 .badge.refunded {
-    background: #e2e8f0;
-    color: #334155;
+    background: rgba(148, 163, 184, 0.1);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #94a3b8;
 }
 
 .badge.customer {
-    background: #e0f2fe;
-    color: #0c4a6e;
+    background: rgba(0, 212, 255, 0.08);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    color: #00d4ff;
 }
 
 .badge.admin {
-    background: #fef3c7;
-    color: #78350f;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    color: #fbbf24;
 }
 
+/* =====================================================
+   PRICE DISPLAY
+   ===================================================== */
 .price-original {
-    color: var(--muted);
+    color: #334155;
     margin-right: 0.45rem;
     text-decoration: line-through;
 }
 
 .price-discounted {
-    color: var(--danger);
+    color: #f59e0b;
     font-weight: 800;
 }
 
+/* =====================================================
+   SEARCH SUGGESTIONS
+   ===================================================== */
 .search-suggestions {
-    background: #fff;
-    border: 1px solid var(--border);
+    background: #0d1117;
+    border: 1px solid rgba(0, 212, 255, 0.2);
     border-radius: 12px;
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     left: 0;
     max-height: 280px;
     overflow-y: auto;
@@ -378,13 +512,22 @@ footer {
     cursor: pointer;
     display: flex;
     justify-content: space-between;
-    padding: 0.6rem 0.8rem;
+    padding: 0.65rem 0.9rem;
+    color: #e2e8f0;
+    transition: background 0.15s;
 }
 
 .suggestion-item:hover {
-    background: #f1f5f9;
+    background: rgba(0, 212, 255, 0.07);
 }
 
+.suggestion-item small {
+    color: #475569;
+}
+
+/* =====================================================
+   AUTH PAGES
+   ===================================================== */
 .auth-shell {
     display: grid;
     grid-template-columns: 1.1fr 1fr;
@@ -393,20 +536,44 @@ footer {
 }
 
 .auth-visual {
-    background: linear-gradient(140deg, #0f172a, #1d4ed8 60%, #06b6d4);
+    background: linear-gradient(140deg, #030712, #1d4ed8 60%, #06b6d4);
+    border: 1px solid rgba(0, 212, 255, 0.2);
     border-radius: var(--radius-xl);
+    box-shadow: 0 0 50px rgba(0, 212, 255, 0.08);
     color: #f8fafc;
-    padding: 2rem;
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-visual::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(300px 200px at 80% 20%, rgba(255,255,255,0.08), transparent);
+    pointer-events: none;
 }
 
 .auth-visual h2 {
     margin-bottom: 0.75rem;
+    position: relative;
+}
+
+.auth-visual p {
+    position: relative;
+    color: rgba(255, 255, 255, 0.75);
+    line-height: 1.7;
 }
 
 .auth-card {
-    padding: 1.8rem;
+    padding: 2rem;
+    background: var(--panel);
+    border: 1px solid var(--border-subtle);
 }
 
+/* =====================================================
+   ADMIN LAYOUT
+   ===================================================== */
 .admin-layout {
     display: grid;
     grid-template-columns: 260px 1fr;
@@ -414,62 +581,92 @@ footer {
 }
 
 .sidebar {
-    background: linear-gradient(180deg, #0f172a, #172554);
+    background: linear-gradient(180deg, #030712, #0a0f2e);
+    border-right: 1px solid rgba(0, 212, 255, 0.12);
     color: #e2e8f0;
-    padding: 1.4rem 0.9rem;
+    padding: 1.5rem 0.9rem;
+}
+
+.sidebar h2 {
+    color: #f8fafc !important;
+    background: linear-gradient(135deg, #00d4ff, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    padding: 0 0.5rem;
+    margin-bottom: 1.2rem;
 }
 
 .sidebar a {
     border-radius: 10px;
-    color: #cbd5e1;
+    color: #64748b;
     display: block;
-    font-weight: 700;
-    margin-bottom: 0.45rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
     padding: 0.72rem 0.9rem;
+    transition: all 0.2s;
 }
 
 .sidebar a.active,
 .sidebar a:hover {
-    background: rgba(147, 197, 253, 0.15);
-    color: #fff;
+    background: rgba(0, 212, 255, 0.1);
+    border-left: 3px solid #00d4ff;
+    color: #00d4ff;
+    padding-left: calc(0.9rem - 3px);
 }
 
 .main-content {
-    padding: 1.5rem;
+    padding: 1.75rem;
+    background: rgba(5, 8, 22, 0.6);
 }
 
+/* =====================================================
+   ADMIN TABLE
+   ===================================================== */
 .table-admin {
-    background: #fff;
-    border: 1px solid var(--border);
+    background: var(--panel);
+    border: 1px solid var(--border-subtle);
     border-radius: 14px;
     box-shadow: var(--shadow-soft);
     overflow: hidden;
     width: 100%;
+    border-collapse: collapse;
 }
 
 .table-admin th {
-    background: #eff6ff;
-    color: #1e3a8a;
-    font-size: 0.86rem;
-    letter-spacing: 0.3px;
-    padding: 0.85rem;
+    background: rgba(0, 212, 255, 0.06);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+    color: #00d4ff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 0.9rem;
     text-align: left;
     text-transform: uppercase;
 }
 
 .table-admin td {
-    border-bottom: 1px solid #eaf0f9;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
     padding: 0.85rem;
     vertical-align: middle;
 }
 
-.table-admin tr:hover {
-    background: #f8fbff;
+.table-admin tr:last-child td {
+    border-bottom: none;
 }
 
+.table-admin tr:hover td {
+    background: rgba(0, 212, 255, 0.03);
+}
+
+/* =====================================================
+   MODAL
+   ===================================================== */
 .modal {
     align-items: center;
-    background: rgba(2, 6, 23, 0.45);
+    background: rgba(2, 4, 16, 0.7);
+    backdrop-filter: blur(8px);
     display: none;
     inset: 0;
     justify-content: center;
@@ -479,15 +676,158 @@ footer {
 }
 
 .modal-content {
-    background: #fff;
+    background: #0d1117;
+    border: 1px solid rgba(0, 212, 255, 0.2);
     border-radius: var(--radius-lg);
+    box-shadow: 0 0 60px rgba(0, 212, 255, 0.08), 0 30px 80px rgba(0, 0, 0, 0.6);
     max-height: 90vh;
     max-width: 700px;
     overflow-y: auto;
-    padding: 1.4rem;
+    padding: 1.5rem;
     width: 100%;
 }
 
+/* =====================================================
+   CHECKOUT ALERTS (override inline styles)
+   ===================================================== */
+#checkout-error {
+    background: rgba(248, 113, 113, 0.1) !important;
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    border-radius: 10px;
+    color: #fca5a5 !important;
+    margin-top: 0.8rem;
+    padding: 0.9rem !important;
+}
+
+#checkout-success {
+    background: rgba(52, 211, 153, 0.08) !important;
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    border-radius: 12px;
+    color: #6ee7b7 !important;
+    margin-top: 0.8rem;
+    padding: 1.2rem !important;
+    text-align: center;
+}
+
+#checkout-success h2,
+#checkout-success a {
+    color: inherit;
+}
+
+#qr-redirect-notice .card {
+    border: 2px solid rgba(0, 212, 255, 0.4) !important;
+    background: rgba(0, 212, 255, 0.05) !important;
+}
+
+#qr-redirect-notice p[style*="var(--blue-600)"] {
+    color: #00d4ff !important;
+}
+
+/* =====================================================
+   PAYMENT RESULT PAGE (override inline page styles)
+   ===================================================== */
+.result-card.success {
+    background: rgba(52, 211, 153, 0.07) !important;
+    border: 2px solid rgba(52, 211, 153, 0.35) !important;
+    color: #e2e8f0 !important;
+}
+
+.result-card.failed {
+    background: rgba(248, 113, 113, 0.07) !important;
+    border: 2px solid rgba(248, 113, 113, 0.35) !important;
+    color: #e2e8f0 !important;
+}
+
+.result-icon.success {
+    color: #34d399 !important;
+}
+
+.result-icon.failed {
+    color: #f87171 !important;
+}
+
+.result-title {
+    color: #f1f5f9 !important;
+}
+
+.result-subtitle {
+    color: #94a3b8 !important;
+}
+
+.order-info {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #94a3b8 !important;
+}
+
+/* Payment pending state */
+#pending-result .result-card {
+    background: rgba(245, 158, 11, 0.07) !important;
+    border: 2px solid rgba(245, 158, 11, 0.35) !important;
+}
+
+/* =====================================================
+   PRODUCT DETAIL PAGE (override inline styles)
+   ===================================================== */
+.review-card {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(124, 58, 237, 0.2) !important;
+    border-radius: 14px !important;
+    color: #cbd5e1;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.review-card:hover {
+    border-color: rgba(124, 58, 237, 0.4) !important;
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.08);
+}
+
+.spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.7rem;
+}
+
+.spec-table td {
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: #cbd5e1;
+}
+
+.spec-table td:first-child {
+    font-weight: 700;
+    width: 38%;
+    color: #94a3b8;
+}
+
+/* =====================================================
+   ADMIN ACTION BUTTONS (fix JS-generated inline styles)
+   ===================================================== */
+button[style*="background:#fee2e2"] {
+    background: rgba(248, 113, 113, 0.12) !important;
+    border: 1px solid rgba(248, 113, 113, 0.25) !important;
+    color: #fca5a5 !important;
+}
+
+/* Cart item border */
+#cart-items > div {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+/* =====================================================
+   MARK (search highlight)
+   ===================================================== */
+mark {
+    background: rgba(0, 212, 255, 0.2);
+    border-radius: 3px;
+    color: #00d4ff;
+    padding: 0 2px;
+}
+
+/* =====================================================
+   ANIMATIONS
+   ===================================================== */
 @keyframes rise-in {
     from {
         opacity: 0;
@@ -510,6 +850,30 @@ footer {
     }
 }
 
+/* =====================================================
+   SCROLLBAR
+   ===================================================== */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0a0f2e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 212, 255, 0.25);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 212, 255, 0.5);
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
 @media (max-width: 980px) {
     .auth-shell {
         grid-template-columns: 1fr;
@@ -524,11 +888,18 @@ footer {
     .sidebar {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.4rem;
+        gap: 0.35rem;
+        padding: 1rem;
     }
 
     .sidebar h2 {
         flex: 0 0 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    .sidebar a {
+        padding: 0.55rem 0.8rem;
+        margin-bottom: 0;
     }
 }
 

@@ -10,21 +10,21 @@
 <body>
     <div class="admin-layout">
         <aside class="sidebar">
-            <h2 style="margin-bottom:1rem;color:#f8fafc;padding:0 0.5rem;">Admin Panel</h2>
+            <h2>Admin Panel</h2>
             <a href="dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a>
             <a href="products.html" class="active"><i class="fas fa-box"></i> Products</a>
             <a href="orders.html"><i class="fas fa-shopping-cart"></i> Orders</a>
             <a href="reviews.html"><i class="fas fa-star"></i> Reviews</a>
             <a href="users.html"><i class="fas fa-users"></i> Users</a>
-            <a href="#" onclick="event.preventDefault(); goHome();"><i class="fas fa-arrow-left"></i> Back to Store</a>
+            <a href="#" onclick="event.preventDefault(); goHome();" style="margin-top:0.5rem;border-top:1px solid rgba(255,255,255,0.06);padding-top:0.9rem;"><i class="fas fa-arrow-left"></i> Back to Store</a>
         </aside>
 
         <main class="main-content">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:0.8rem;">
-                <h1>Products</h1>
-                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                    <button class="btn btn-secondary" style="width:auto;" onclick="openBrandModal()">Manage Brands</button>
-                    <button class="btn btn-primary" style="width:auto;" onclick="openProductModal()">Add Product</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+                <h1 style="font-size:1.6rem;"><i class="fas fa-box" style="color:#00d4ff;margin-right:0.6rem;"></i>Products</h1>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button class="btn btn-secondary" style="width:auto;" onclick="openBrandModal()"><i class="fas fa-tags" style="margin-right:0.4rem;"></i>Manage Brands</button>
+                    <button class="btn btn-primary" style="width:auto;" onclick="openProductModal()"><i class="fas fa-plus" style="margin-right:0.4rem;"></i>Add Product</button>
                 </div>
             </div>
             <table class="table-admin">
