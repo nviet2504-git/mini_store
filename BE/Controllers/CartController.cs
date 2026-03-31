@@ -33,7 +33,8 @@ namespace SmartphoneStore.API.Controllers
         [HttpPost("add")]
         public async Task<IActionResult> Add([FromBody] AddCartItemRequest request)
         {
-            var item = await _cartService.AddItemAsync(_currentUser.GetUserId(), request.ProductId, request.Quantity);
+            var (success, message, item) = await _cartService.AddItemAsync(_currentUser.GetUserId(), request.ProductId, request.Quantity);
+            if (!success) return BadRequest(new { message });
             return Ok(item);
         }
 

@@ -53,8 +53,8 @@ namespace SmartphoneStore.API.Controllers
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateOrderStatusRequest request)
         {
             if (!OrderStatuses.All.Contains(request.Status)) return BadRequest(new { message = "Invalid status." });
-            await _orderService.UpdateStatusAsync(id, request.Status);
-            return Ok(new { message = $"Order status updated to {request.Status}." });
+            var (success, message) = await _orderService.UpdateStatusAsync(id, request.Status);
+            return success ? Ok(new { message }) : BadRequest(new { message });
         }
 
         [HttpPost("{id}/payment-link")]

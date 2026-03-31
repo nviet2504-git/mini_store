@@ -49,7 +49,7 @@ namespace SmartphoneStore.API.Core.Interfaces
     {
         Task SyncCartAsync(int userId, List<OrderItemRequest> guestItems);
         Task<IEnumerable<CartItemDto>> GetUserCartAsync(int userId);
-        Task<CartItem> AddItemAsync(int userId, int productId, int quantity);
+        Task<(bool Success, string Message, CartItem? Item)> AddItemAsync(int userId, int productId, int quantity);
         Task UpdateItemAsync(int userId, int cartItemId, int quantity);
         Task RemoveItemAsync(int userId, int cartItemId);
     }
@@ -70,7 +70,7 @@ namespace SmartphoneStore.API.Core.Interfaces
         Task<OrderDetailDto?> GetOrderDetailAsync(int orderId, int userId, bool isAdmin = false);
         Task<IEnumerable<OrderDetailDto>> GetUserOrdersAsync(int userId);
         Task<IEnumerable<Order>> GetAllOrdersAsync();
-        Task UpdateStatusAsync(int orderId, string status);
+        Task<(bool Success, string Message)> UpdateStatusAsync(int orderId, string status);
     }
 
     public interface IPayOsService
