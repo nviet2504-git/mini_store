@@ -1,10 +1,12 @@
 using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using SmartphoneStore.API.Core.Constants;
 using SmartphoneStore.API.Core.DTOs;
 using SmartphoneStore.API.Core.Entities;
 using SmartphoneStore.API.Core.Interfaces;
+using SmartphoneStore.API.Infrastructure.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -68,7 +70,13 @@ namespace SmartphoneStore.API.Application.Services
             user.UpdatedAt = DateTime.UtcNow;
 
             if (!string.IsNullOrWhiteSpace(request.NewPassword))
+            {
+                if (string.IsNullOrWhiteSpace(request.CurrentPassword) ||
+                    !BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
+                    return (false, "Current password is incorrect.");
+
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+            }
 
             await _userRepository.UpdateAsync(user);
             return (true, "Profile updated successfully.");
@@ -110,7 +118,8 @@ namespace SmartphoneStore.API.Application.Services
     {
         private readonly IProductRepository _productRepo;
         private readonly IMapper _mapper;
-        public ProductService(IProductRepository productRepo, IMapper mapper) { _productRepo = productRepo; _mapper = mapper; }
+        private readonly AppDbContext _context;
+        public ProductService(IProductRepository productRepo, IMapper mapper, AppDbContext context) { _productRepo = productRepo; _mapper = mapper; _context = context; }
 
         public async Task<IEnumerable<ProductDto>> GetAllAsync(ProductFilterQuery? query = null, bool includeHidden = false)
         {
@@ -123,16 +132,47 @@ namespace SmartphoneStore.API.Application.Services
                 if (!includeHidden) products = products.Where(p => !p.IsHidden && !p.IsDeleted);
                 products = products.OrderByDescending(p => p.CreatedAt);
             }
-            return _mapper.Map<IEnumerable<ProductDto>>(products);
+
+            var productList = products.ToList();
+            var productIds = productList.Select(p => p.Id).ToList();
+
+            var ratings = await _context.Reviews
+                .Where(r => productIds.Contains(r.ProductId) && r.IsApproved)
+                .GroupBy(r => r.ProductId)
+                .Select(g => new { ProductId = g.Key, Avg = g.Average(r => (double)r.Rating), Count = g.Count() })
+                .ToListAsync();
+
+            var ratingMap = ratings.ToDictionary(r => r.ProductId);
+            var dtos = _mapper.Map<List<ProductDto>>(productList);
+            foreach (var dto in dtos)
+            {
+                if (ratingMap.TryGetValue(dto.Id, out var r))
+                { dto.AverageRating = Math.Round(r.Avg, 1); dto.ReviewCount = r.Count; }
+            }
+            return dtos;
         }
 
         public async Task<ProductDto?> GetByIdAsync(int id)
         {
             var product = await _productRepo.GetByIdAsync(id);
             if (product == null || product.IsDeleted) return null;
-            return _mapper.Map<ProductDto>(product);
+
+            var dto = _mapper.Map<ProductDto>(product);
+            var reviews = await _context.Reviews
+                .Where(r => r.ProductId == id && r.IsApproved)
+                .ToListAsync();
+            dto.ReviewCount = reviews.Count;
+            dto.AverageRating = reviews.Count > 0 ? Math.Round(reviews.Average(r => (double)r.Rating), 1) : 0;
+            return dto;
         }
 
+        /// <summary>
+        /// Phase 1: Simple ILIKE name-based search.
+        /// Phase 2 strategy: Replace with PostgreSQL full-text search using tsvector/tsquery
+        /// (GIN index on to_tsvector('english', Name || ' ' || Brand || ' ' || Description)).
+        /// Alternatively, integrate Elasticsearch for advanced relevance ranking,
+        /// multi-field search, and fuzzy matching.
+        /// </summary>
         public async Task<IEnumerable<SearchSuggestionDto>> SearchSuggestionsAsync(string q)
         {
             var query = new ProductFilterQuery { Name = q };

@@ -77,6 +77,7 @@ async function handleUpdateProfile(event) {
     const fullName = document.getElementById("update-fullname").value.trim();
     const email = document.getElementById("update-email").value.trim();
     const phone = document.getElementById("update-phone")?.value.trim() || "";
+    const currentPassword = document.getElementById("update-current-password")?.value || "";
     const newPassword = document.getElementById("update-password")?.value || "";
     const btn = event.target.querySelector("button[type=submit]");
     btn.disabled = true;
@@ -85,7 +86,7 @@ async function handleUpdateProfile(event) {
     try {
         const data = await apiJson("/auth/profile", {
             method: "PUT",
-            body: JSON.stringify({ fullName, email, phone, newPassword: newPassword || null })
+            body: JSON.stringify({ fullName, email, phone, currentPassword: currentPassword || null, newPassword: newPassword || null })
         });
 
         alert(data.message || "Profile updated.");
