@@ -121,3 +121,6 @@ D:\FPTU\PROJECT\PROJECT01\BE\obj\Debug\net8.0\refint\BE.dll
 D:\FPTU\PROJECT\PROJECT01\BE\obj\Debug\net8.0\BE.pdb
 D:\FPTU\PROJECT\PROJECT01\BE\obj\Debug\net8.0\BE.genruntimeconfig.cache
 D:\FPTU\PROJECT\PROJECT01\BE\obj\Debug\net8.0\ref\BE.dll
+D:\FPTU\PROJECT\PROJECT01\BE\obj\Debug\net8.0\BE.sourcelink.json
+D:\FPTU\PROJECT\PROJECT01\BE\bin\Debug\net8.0\PayOS.dll
+D:\FPTU\PROJECT\PROJECT01\BE\bin\Debug\net8.0\System.Text.Json.dll
